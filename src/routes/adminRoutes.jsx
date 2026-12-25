@@ -1,15 +1,15 @@
-import React from 'react';
+import { lazy } from 'react';
 import { Route, Navigate } from 'react-router-dom';
-import AdminLogin from '../pages/admin/AdminLogin';
+const AdminLogin = lazy(() => import('../pages/admin/AdminLogin'));
 import AdminLayout from '../components/admin/AdminLayout';
-import AdminDashboard from '../pages/admin/Dashboard';
-import UserManagement from '../pages/admin/UserManagement';
+const AdminDashboard = lazy(() => import('../pages/admin/Dashboard'));
+const UserManagement = lazy(() => import('../pages/admin/UserManagement'));
 import AdminProtectedRoute from '../components/routes/AdminProtectedRoute';
 import AdminPublicRoute from '../components/routes/AdminPublicRoute';
-import TaxonomyManagement from '../pages/admin/TaxonomyManagement';
-import RoomManagement from '../pages/admin/RoomManagement';
-import ModerationReports from '../pages/admin/ModerationReports';
-import SubscriptionManagement from '../pages/admin/SubscriptionManagement';
+const TaxonomyManagement = lazy(() => import('../pages/admin/TaxonomyManagement'));
+const RoomManagement = lazy(() => import('../pages/admin/RoomManagement'));
+const ModerationReports = lazy(() => import('../pages/admin/ModerationReports'));
+const SubscriptionManagement = lazy(() => import('../pages/admin/SubscriptionManagement'));
 
 const adminRoutes = [
   // Admin Login Route - Only accessible when admin not logged in

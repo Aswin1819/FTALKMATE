@@ -65,12 +65,12 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="glass-morphism bg-[#1A0E29]/90 border border-white/10 text-white max-w-md">
+      <DialogContent className="border border-border bg-card bg-card border border-border text-foreground max-w-md">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-center mb-2">
             Forgot Password
           </DialogTitle>
-          <p className="text-gray-300 text-center text-sm">
+          <p className="text-foreground/80 text-center text-sm">
             Enter your email address and we'll send you a verification code
           </p>
         </DialogHeader>
@@ -88,7 +88,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
                       {...field}
                       placeholder="your@email.com"
                       type="email"
-                      className="bg-white/5 border-white/10 text-white focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all"
+                      className="bg-muted border-border text-foreground focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all"
                     />
                   </FormControl>
                   <FormMessage />
@@ -101,14 +101,14 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
                 type="button"
                 variant="outline"
                 onClick={onClose}
-                className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10"
+                className="flex-1 bg-muted border-border text-foreground hover:bg-muted"
                 disabled={isLoading}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="flex-1 bg-gradient-to-r from-neon-purple to-neon-blue hover:from-neon-purple/90 hover:to-neon-blue/90 text-white glow-purple"
+                className="flex-1 bg-ember-500 hover:bg-ember-600 text-white"
                 disabled={isLoading}
               >
                 {isLoading ? 'Sending...' : 'Send OTP'}

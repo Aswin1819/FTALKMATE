@@ -188,20 +188,20 @@ const OTPVerification = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#13071D] p-4">
+    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
-        <div className="glass-morphism bg-[#1A0E29]/60 p-8 rounded-xl border border-white/10 shadow-xl animate-fade-in">
+        <div className="border border-border bg-card bg-card p-8 rounded-xl border border-border shadow-xl animate-fade-in">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">
+            <h1 className="text-3xl font-bold text-foreground mb-2">
               {isPasswordReset ? 'Verify Password Reset' : 'Verify Your Email'}
             </h1>
-            <p className="text-gray-300">
+            <p className="text-foreground/80">
               {isPasswordReset 
                 ? 'Enter the 6-digit code sent to your email to reset your password.'
                 : 'Enter the 6-digit code sent to your email to continue.'
               }
             </p>
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="text-sm text-muted-foreground mt-2">
               Code sent to: {email}
             </p>
           </div>
@@ -218,7 +218,7 @@ const OTPVerification = () => {
                     <InputOTPSlot
                       key={index}
                       index={index}
-                      className="w-12 h-14 text-xl font-bold text-white bg-black/20 border-white/10 focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all"
+                      className="w-12 h-14 text-xl font-bold text-foreground bg-card border-border focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all"
                     />
                   ))}
                 </InputOTPGroup>
@@ -228,7 +228,7 @@ const OTPVerification = () => {
             <div className="flex flex-col gap-4">
               <Button
                 onClick={handleVerifyOtp}
-                className="bg-gradient-to-r from-neon-purple to-neon-blue text-white w-full py-6 hover:from-neon-blue hover:to-neon-purple hover:glow-purple transition-all"
+                className="bg-ember-500 text-foreground w-full py-6 hover:bg-ember-600 transition-all"
                 disabled={isVerifying}
               >
                 {isVerifying ? "Verifying..." : "Verify OTP"}
@@ -240,8 +240,8 @@ const OTPVerification = () => {
                   disabled={resendTimer > 0}
                   className={`text-sm ${
                     resendTimer > 0
-                      ? 'text-gray-400 cursor-not-allowed'
-                      : 'text-neon-purple hover:text-neon-blue hover:underline'
+                      ? 'text-muted-foreground cursor-not-allowed'
+                      : 'text-ember-400 hover:text-ember-300 hover:underline'
                   }`}
                 >
                   {resendTimer > 0
@@ -255,7 +255,7 @@ const OTPVerification = () => {
                 <div className="text-center">
                   <button
                     onClick={handleBackToLogin}
-                    className="text-sm text-gray-400 hover:text-white hover:underline"
+                    className="text-sm text-muted-foreground hover:text-foreground hover:underline"
                   >
                     Back to Login
                   </button>
@@ -265,7 +265,7 @@ const OTPVerification = () => {
           </div>
 
           <div className="mt-10 opacity-30">
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
+            <div className="h-px w-full bg-ember-500"></div>
           </div>
         </div>
       </div>

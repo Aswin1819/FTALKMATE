@@ -4,6 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/ui/ta
 import { Button } from '../../components/ui/button';
 import { SocialUserCard } from './SocialUserCard';
 import socialApi from '../../api/socialApi';
+import axiosInstance from '../../features/auth/axiosInstance';
 
 function ListPane({ type, userId, onClose }) {
   const [items, setItems] = useState([]);
@@ -15,7 +16,7 @@ function ListPane({ type, userId, onClose }) {
     try {
       let data;
       if (url) {
-        const res = await axios.get(url); // full URL for pagination
+        const res = await axiosInstance.get(url); // absolute next-page URL overrides baseURL
         data = res.data;
       } else {
         if (type === 'followers') data = await socialApi.getFollowers(userId);
@@ -49,7 +50,7 @@ function ListPane({ type, userId, onClose }) {
   return (
     <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
       {items.length === 0 && !loading && (
-        <div className="text-center text-xs text-white/60 py-4">{emptyMessages[type]}</div>
+        <div className="text-center text-xs text-muted-foreground py-4">{emptyMessages[type]}</div>
       )}
       {items.map(item => (
         <SocialUserCard key={item.id} profile={item} onChange={handleRowChange} tabType={type} />
@@ -59,7 +60,7 @@ function ListPane({ type, userId, onClose }) {
           <Button size="sm" variant="ghost" onClick={() => load(next)}>Load more</Button>
         </div>
       )}
-      {loading && <div className="text-center text-xs text-white/60 py-2">Loading...</div>}
+      {loading && <div className="text-center text-xs text-muted-foreground py-2">Loading...</div>}
     </div>
   );
 }
@@ -79,10 +80,10 @@ export function SocialListModal({ open, onOpenChange, defaultTab = 'followers', 
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md bg-[#13071D]/90 backdrop-blur-xl border border-white/10 text-white">
+      <DialogContent className="max-w-md bg-background backdrop-blur-xl border border-border text-foreground">
         <DialogHeader>
           <DialogTitle>Connections</DialogTitle>
-          <DialogDescription className="text-white/60">Manage your social connections.</DialogDescription>
+          <DialogDescription className="text-muted-foreground">Manage your social connections.</DialogDescription>
         </DialogHeader>
         <Tabs value={tab} onValueChange={setTab} className="mt-2">
           <TabsList className="grid grid-cols-3 w-full">

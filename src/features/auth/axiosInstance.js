@@ -1,7 +1,8 @@
+import { API_ORIGIN, WS_ORIGIN } from '@/config/env';
 import axios from 'axios';
 
 const axiosInstance = axios.create({
-  baseURL: 'https://api.talkmate.aswinskumar.space/api/users',
+  baseURL: `${API_ORIGIN}/api/users`,
   withCredentials: true,  // Required to send cookies
 });
 
@@ -61,7 +62,7 @@ axiosInstance.interceptors.response.use(
       try {
         // Create a separate axios instance for token refresh to avoid base URL issues
         const refreshResponse = await axios.post(
-          'https://api.talkmate.aswinskumar.space/api/users/token/refresh/', // Full URL
+          `${API_ORIGIN}/api/users/token/refresh/`, // Full URL
           {}, // Empty body since token comes from cookie
           {
             withCredentials: true,

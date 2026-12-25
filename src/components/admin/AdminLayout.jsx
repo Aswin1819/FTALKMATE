@@ -1,3 +1,4 @@
+import Logo, { LogoMark } from '@/components/brand/Logo';
 import React, { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { 
@@ -96,7 +97,7 @@ const confirmLogout = async () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#13071D] flex relative">
+    <div className="min-h-screen bg-[#0B0C0F] flex relative">
       <Button
         variant="ghost" 
         size="icon" 
@@ -113,8 +114,8 @@ const confirmLogout = async () => {
         )}
       >
         <div className="h-16 flex items-center px-6 border-b border-white/10">
-          <div className="text-xl font-bold text-white">
-            <span className="text-neon-purple">Talk</span>Mate
+          <div className="flex items-center text-xl font-bold text-white">
+            <Logo to="/admin" markClassName="h-7 w-7" />
             <span className="ml-2 text-xs font-medium bg-white/10 px-2 py-1 rounded text-gray-300">Admin</span>
           </div>
         </div>
@@ -205,7 +206,7 @@ const confirmLogout = async () => {
       </div>
 
       <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
-        <DialogContent className="bg-[#1A0E29]/90 border-white/10 backdrop-blur-xl text-white">
+        <DialogContent className="bg-[#121318]/90 border-white/10 backdrop-blur-xl text-white">
           <DialogHeader>
             <DialogTitle className="text-white">Logout Confirmation</DialogTitle>
             <DialogDescription className="text-gray-300">

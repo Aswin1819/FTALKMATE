@@ -10,16 +10,6 @@ import {
   DialogDescription,
   DialogFooter
 } from '../../../components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../../../components/ui/dropdown-menu";
-import { Button } from '../../../components/ui/button';
-import { BellIcon } from 'lucide-react';
-import { Badge } from '../../../components/ui/badge';
 import { logoutUser } from '../../../features/auth/authThunks';
 import { useDispatch , useSelector } from 'react-redux';
 import { toast } from '../../../hooks/use-toast';
@@ -51,7 +41,7 @@ const Dashboard = () => {
       try {
         const data = await fetchNotifications();
         setNotifications(data);
-      } catch (err) {
+      } catch {
         setNotifications([]);
       }
     };
@@ -89,7 +79,7 @@ const Dashboard = () => {
       })
       // console.log("User log out")
       navigate('/auth')
-    }catch (err){
+    }catch {
       toast({
         title:"Logout Failed",
         description:"Somehting went wrong!!",
@@ -102,76 +92,35 @@ const Dashboard = () => {
   }
 
 
-  const unreadNotificationsCount = notifications.filter(n => !n.read).length;
 
  
 
   return (
-    <div className="min-h-screen bg-[#13071D] flex">
-      {/* Sidebar */}
-      <Sidebar 
-        collapsed={sidebarCollapsed} 
-        onToggleCollapse={toggleSidebar} 
-        onLogout={handleLogout}
-      />
+    <div className="min-h-screen bg-background">
+      <Sidebar collapsed={sidebarCollapsed} onToggleCollapse={toggleSidebar} onLogout={handleLogout} />
 
-      {/* Main content */}
-      <main 
-        className={`flex-1 transition-all duration-300 ease-in-out ${
-          sidebarCollapsed ? 'ml-[4.5rem]' : 'ml-64'
-        }`}
-      >
-        {/* Top navbar */}
-        <header className="h-16 px-6 flex items-center justify-between border-b border-white/10 bg-[#13071D]/80 backdrop-blur-lg sticky top-0 z-30">
-          {/* Left Section */}
-          <div>
-            <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-          </div>
-          
-          {/* Right Section */}
-          <div className="flex items-center space-x-4">
-            {/* Notifications Popover */}
-            <NotificationsPopover
-              notifications={notifications}
-              onMarkAllAsRead={handleMarkAllAsRead}
-              onSeeAllNotifications={handleSeeAllNotifications}
-            />
-
-            <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center text-white font-medium">
-              {user?.username?.slice(0, 2)?.toUpperCase() || "U"}
-            </div>
-          </div>
+      <main className={`transition-[margin] duration-200 ${sidebarCollapsed ? 'ml-[72px]' : 'ml-60'}`}>
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-end gap-2 border-b border-border bg-background/85 px-6 backdrop-blur">
+          <NotificationsPopover
+            notifications={notifications}
+            onMarkAllAsRead={handleMarkAllAsRead}
+            onSeeAllNotifications={handleSeeAllNotifications}
+          />
         </header>
-
-        {/* Main dashboard content - renders the active route */}
-        <div className="p-6">
+        <div className="px-6 py-8 lg:px-10">
           <Outlet />
         </div>
       </main>
 
-      {/* Logout confirmation dialog */}
       <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
-        <DialogContent className="bg-[#1A0E29]/90 border-white/10 backdrop-blur-xl text-white">
+        <DialogContent className="max-w-sm rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-white">Logout Confirmation</DialogTitle>
-            <DialogDescription className="text-gray-300">
-              Are you sure you want to logout?
-            </DialogDescription>
+            <DialogTitle className="font-display">Log out of Parley?</DialogTitle>
+            <DialogDescription>You can sign back in any time.</DialogDescription>
           </DialogHeader>
-          <DialogFooter className="mt-4 flex gap-2">
-            <Button 
-              variant="ghost" 
-              onClick={() => setShowLogoutDialog(false)}
-              className="bg-white/5 hover:bg-white/10"
-            >
-              Cancel
-            </Button>
-            <Button 
-              onClick={confirmLogout}
-              className="bg-neon-purple hover:bg-neon-purple/90 hover:glow-purple"
-            >
-              Logout
-            </Button>
+          <DialogFooter className="mt-2 gap-2">
+            <button type="button" onClick={() => setShowLogoutDialog(false)} className="btn-ghost">Cancel</button>
+            <button type="button" onClick={confirmLogout} className="btn-ember">Log out</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

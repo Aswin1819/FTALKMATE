@@ -90,12 +90,12 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#13071D] p-4">
+    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
-        <div className="glass-morphism bg-[#1A0E29]/60 p-8 rounded-xl border border-white/10 shadow-xl animate-fade-in">
+        <div className="border border-border bg-card bg-card p-8 rounded-xl border border-border shadow-xl animate-fade-in">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">Reset Password</h1>
-            <p className="text-gray-300">Create a new password for your account</p>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Reset Password</h1>
+            <p className="text-foreground/80">Create a new password for your account</p>
           </div>
 
           <Form {...form}>
@@ -112,12 +112,12 @@ const ResetPassword = () => {
                           {...field}
                           placeholder="••••••••"
                           type={showPassword ? 'text' : 'password'}
-                          className="bg-white/5 border-white/10 text-white focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all pr-10"
+                          className="bg-muted border-border text-foreground focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all pr-10"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>
@@ -130,16 +130,16 @@ const ResetPassword = () => {
 
               {password && (
                 <div className="space-y-2">
-                  <p className="text-sm text-gray-300">Password strength:</p>
+                  <p className="text-sm text-foreground/80">Password strength:</p>
                   <div className="space-y-1">
                     {passwordChecks.map((check, index) => (
                       <div key={index} className="flex items-center gap-2 text-xs">
                         {check.valid ? (
-                          <Check size={12} className="text-green-400" />
+                          <Check size={12} className="text-mint-700" />
                         ) : (
-                          <X size={12} className="text-red-400" />
+                          <X size={12} className="text-red-600" />
                         )}
-                        <span className={check.valid ? 'text-green-400' : 'text-gray-400'}>
+                        <span className={check.valid ? 'text-green-400' : 'text-muted-foreground'}>
                           {check.label}
                         </span>
                       </div>
@@ -160,12 +160,12 @@ const ResetPassword = () => {
                           {...field}
                           placeholder="••••••••"
                           type={showConfirmPassword ? 'text' : 'password'}
-                          className="bg-white/5 border-white/10 text-white focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all pr-10"
+                          className="bg-muted border-border text-foreground focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all pr-10"
                         />
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>
@@ -178,7 +178,7 @@ const ResetPassword = () => {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-neon-purple to-neon-blue hover:from-neon-purple/90 hover:to-neon-blue/90 text-white glow-purple py-6"
+                className="h-11 w-full rounded-full bg-ember-500 font-semibold text-ink-950 hover:bg-ember-400"
                 disabled={isLoading}
               >
                 {isLoading ? 'Updating Password...' : 'Reset Password'}
@@ -187,7 +187,7 @@ const ResetPassword = () => {
           </Form>
 
           <div className="mt-10 opacity-30">
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
+            <div className="h-px w-full bg-ember-500"></div>
           </div>
         </div>
       </div>

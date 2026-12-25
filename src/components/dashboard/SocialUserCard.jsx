@@ -65,14 +65,14 @@ export function SocialUserCard({ profile, onChange, tabType = 'followers' }) {
   };
 
   return (
-    <div className="flex items-center gap-3 p-2 bg-white/5 hover:bg-white/10 rounded-lg transition-colors">
-      <Avatar className="h-10 w-10 border border-white/10">
+    <div className="flex items-center gap-3 p-2 bg-muted hover:bg-muted rounded-lg transition-colors">
+      <Avatar className="h-10 w-10 border border-border">
         <AvatarImage src={avatar} />
         <AvatarFallback>{username?.slice(0,2)?.toUpperCase() || 'U'}</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-white truncate">{username}</div>
-        <div className="text-xs text-white/60 truncate">{unique_id} • L{level}</div>
+        <div className="text-sm font-medium text-foreground truncate">{username}</div>
+        <div className="text-xs text-muted-foreground truncate">{unique_id} • L{level}</div>
       </div>
       {showButton && buttonLabel && (
         <Button

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import AuthLayout from '../../components/auth/AuthLayout';
-import AuthIllustration from '../../components/auth/AuthIllustration.jsx';
 import LoginForm from '../../components/auth/LoginForm';
 import RegisterForm from '../../components/auth/RegisterForm';
 
@@ -14,8 +13,7 @@ const Auth = () => {
 
   return (
     <AuthLayout
-      illustration={<AuthIllustration />}
-      title="TalkMate"
+      title="Parley"
       subtitle="Practice language with real people"
     >
       <AnimatePresence mode="wait">

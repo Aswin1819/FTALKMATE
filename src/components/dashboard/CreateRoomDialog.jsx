@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Dialog,
   DialogContent,
@@ -44,8 +45,8 @@ const formSchema = z.object({
   }).optional(),
   max_participants: z.number().min(2, {
     message: 'Room must allow at least 2 participants.',
-  }).max(20, {
-    message: 'Maximum 20 participants allowed.',
+  }).max(8, {
+    message: 'Rooms hold up to 8 people.',
   }),
   is_private: z.boolean().default(false),
   password: z.string().optional(),
@@ -80,6 +81,7 @@ const CreateRoomDialog = ({
   mode = "create",
   isPremium = false,
 }) => {
+  const navigate = useNavigate();
   // console.log("isPremium prop in CreateRoomDialog:", isPremium, typeof isPremium);
   const [loading, setLoading] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
@@ -167,6 +169,8 @@ const CreateRoomDialog = ({
         onRoomCreated(updatedRoom);
       }
       onClose();
+      // The host lands straight in their new room's lobby.
+      if (mode !== "edit" && updatedRoom?.id) navigate(`/room/${updatedRoom.id}`);
       
     } catch (err) {
       console.error('Error creating room:', err);
@@ -182,14 +186,14 @@ const CreateRoomDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-[#13071D]/95 backdrop-blur-lg border border-white/10 text-white max-w-lg max-h-[90vh] p-0">
+      <DialogContent className="bg-background backdrop-blur-lg border border-border text-foreground max-w-lg max-h-[90vh] p-0">
         <ScrollArea className="max-h-[90vh] overflow-y-auto">
           <div className="p-6">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-neon-purple to-neon-blue bg-clip-text text-transparent">
+              <DialogTitle className="text-2xl font-bold bg-ember-500 bg-clip-text text-transparent">
                 {mode === "edit" ? "Edit Room" : "Create a New Room"}
               </DialogTitle>
-              <DialogDescription className="text-gray-400">
+              <DialogDescription className="text-muted-foreground">
                 {mode === "edit"
                   ? "Update your room details below."
                   : "Set up your conversation room and invite others to join."}
@@ -197,7 +201,7 @@ const CreateRoomDialog = ({
             </DialogHeader>
 
             {error && (
-              <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
+              <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-600 text-sm">
                 {error}
               </div>
             )}
@@ -209,11 +213,11 @@ const CreateRoomDialog = ({
                   name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white">Room Title *</FormLabel>
+                      <FormLabel className="text-foreground">Room Title *</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="English Conversation Practice"
-                          className="bg-white/5 border-white/10 text-white focus:border-neon-purple"
+                          className="bg-muted border-border text-foreground focus:border-neon-purple"
                           {...field}
                         />
                       </FormControl>
@@ -228,19 +232,19 @@ const CreateRoomDialog = ({
                     name="room_type"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Room Type *</FormLabel>
+                        <FormLabel className="text-foreground">Room Type *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-white/5 border-white/10 text-white focus:border-neon-purple">
+                            <SelectTrigger className="bg-muted border-border text-foreground focus:border-neon-purple">
                               <SelectValue placeholder="Select type" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent className="bg-[#13071D] border-white/10">
+                          <SelectContent className="bg-background border-border">
                             {roomTypes.map((type) => (
                               <SelectItem 
                                 key={type.id} 
                                 value={type.id.toString()}
-                                className="text-white hover:bg-white/10"
+                                className="text-foreground hover:bg-muted"
                               >
                                 {type.name}
                               </SelectItem>
@@ -257,19 +261,19 @@ const CreateRoomDialog = ({
                     name="language"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Language *</FormLabel>
+                        <FormLabel className="text-foreground">Language *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-white/5 border-white/10 text-white focus:border-neon-purple">
+                            <SelectTrigger className="bg-muted border-border text-foreground focus:border-neon-purple">
                               <SelectValue placeholder="Select language" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent className="bg-[#13071D] border-white/10">
+                          <SelectContent className="bg-background border-border">
                             {languages.map((language) => (
                               <SelectItem 
                                 key={language.id} 
                                 value={language.id.toString()}
-                                className="text-white hover:bg-white/10"
+                                className="text-foreground hover:bg-muted"
                               >
                                 <div className="flex items-center">
                                   <Globe className="h-4 w-4 mr-2" />
@@ -290,15 +294,15 @@ const CreateRoomDialog = ({
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white">Description</FormLabel>
+                      <FormLabel className="text-foreground">Description</FormLabel>
                       <FormControl>
                         <textarea
                           placeholder="Tell others what this room is about..."
-                          className="w-full min-h-[80px] max-h-[120px] rounded-md bg-white/5 border border-white/10 text-white px-3 py-2 focus:border-neon-purple resize-none"
+                          className="w-full min-h-[80px] max-h-[120px] rounded-md bg-muted border border-border text-foreground px-3 py-2 focus:border-neon-purple resize-none"
                           {...field}
                         />
                       </FormControl>
-                      <FormDescription className="text-gray-400 text-xs">
+                      <FormDescription className="text-muted-foreground text-xs">
                         Optional - help others understand your room's purpose
                       </FormDescription>
                       <FormMessage />
@@ -311,22 +315,22 @@ const CreateRoomDialog = ({
                   name="max_participants"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white">Maximum Participants</FormLabel>
+                      <FormLabel className="text-foreground">Maximum Participants</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                           <Input
                             type="number"
                             min="2"
-                            max="20"
-                            className="bg-white/5 border-white/10 text-white pl-10 focus:border-neon-purple"
+                            max="8"
+                            className="bg-muted border-border text-foreground pl-10 focus:border-neon-purple"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 2)}
                           />
                         </div>
                       </FormControl>
-                      <FormDescription className="text-gray-400 text-xs">
-                        Between 2 and 20 participants
+                      <FormDescription className="text-muted-foreground text-xs">
+                        2 to 8 people. Small rooms keep everyone talking.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -335,21 +339,21 @@ const CreateRoomDialog = ({
 
                 {/* Tags Selection */}
                 <div className="space-y-2">
-                  <FormLabel className="text-white">Tags</FormLabel>
+                  <FormLabel className="text-foreground">Tags</FormLabel>
                   <div className="relative">
                     <Input
                       placeholder="Search tags..."
-                      className="bg-white/5 border-white/10 text-white focus:border-neon-purple"
+                      className="bg-muted border-border text-foreground focus:border-neon-purple"
                       value={tagSearchTerm}
                       onChange={(e) => setTagSearchTerm(e.target.value)}
                     />
                     {tagSearchTerm && filteredTags.length > 0 && (
-                      <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-[#13071D] border border-white/10 rounded-md max-h-32 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-background border border-border rounded-md max-h-32 overflow-y-auto">
                         {filteredTags.slice(0, 5).map((tag) => (
                           <button
                             key={tag.id}
                             type="button"
-                            className="w-full text-left px-3 py-2 text-sm text-white hover:bg-white/10"
+                            className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-muted"
                             onClick={() => handleTagAdd(tag)}
                           >
                             {tag.name}
@@ -365,13 +369,13 @@ const CreateRoomDialog = ({
                         <Badge
                           key={tag.id}
                           variant="outline"
-                          className="bg-neon-purple/10 border-neon-purple/20 text-neon-purple"
+                          className="bg-neon-purple/10 border-neon-purple/20 text-ember-600"
                         >
                           {tag.name}
                           <button
                             type="button"
                             onClick={() => handleTagRemove(tag.id)}
-                            className="ml-1 hover:text-red-400"
+                            className="ml-1 hover:text-red-600"
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -379,24 +383,24 @@ const CreateRoomDialog = ({
                       ))}
                     </div>
                   )}
-                  <FormDescription className="text-gray-400 text-xs">
+                  <FormDescription className="text-muted-foreground text-xs">
                     Add relevant tags to help others find your room
                   </FormDescription>
                 </div>
 
                 {/* Privacy Settings */}
-                <div className="space-y-3 p-4 bg-white/5 border border-white/10 rounded-lg">
+                <div className="space-y-3 p-4 bg-muted border border-border rounded-lg">
                   <FormField
                     control={form.control}
                     name="is_private"
                     render={({ field }) => (
                       <FormItem className="flex flex-row items-center justify-between">
                         <div className="space-y-0.5">
-                          <FormLabel className="text-white flex items-center">
+                          <FormLabel className="text-foreground flex items-center">
                             {field.value ? <Lock className="h-4 w-4 mr-2" /> : <Unlock className="h-4 w-4 mr-2" />}
                             Private Room
                           </FormLabel>
-                          <FormDescription className="text-xs text-gray-400">
+                          <FormDescription className="text-xs text-muted-foreground">
                             Require password to join
                           </FormDescription>
                         </div>
@@ -410,7 +414,7 @@ const CreateRoomDialog = ({
                             disabled={!isPremium}
                           />
                             {!isPremium && (
-                              <span className="ml-2 text-xs text-yellow-400" title="Only for premium users">
+                              <span className="ml-2 text-xs text-saffron-700" title="Only for premium users">
                                 (Only for premium users)
                               </span>
                             )}
@@ -425,16 +429,16 @@ const CreateRoomDialog = ({
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Room Password *</FormLabel>
+                          <FormLabel className="text-foreground">Room Password *</FormLabel>
                           <FormControl>
                             <Input
                               type="password"
                               placeholder="Enter room password"
-                              className="bg-white/5 border-white/10 text-white focus:border-neon-purple"
+                              className="bg-muted border-border text-foreground focus:border-neon-purple"
                               {...field}
                             />
                           </FormControl>
-                          <FormDescription className="text-gray-400 text-xs">
+                          <FormDescription className="text-muted-foreground text-xs">
                             Users will need this password to join
                           </FormDescription>
                           <FormMessage />
@@ -450,14 +454,14 @@ const CreateRoomDialog = ({
                     variant="outline"
                     onClick={onClose}
                     disabled={loading}
-                    className="bg-transparent border-white/10 text-white hover:bg-white/10"
+                    className="bg-transparent border-border text-foreground hover:bg-muted"
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="bg-gradient-to-r from-neon-purple to-neon-blue text-white hover:from-neon-purple/90 hover:to-neon-blue/90"
+                    className="bg-ember-500 text-white hover:bg-ember-600"
                   >
                     {loading
                       ? (mode === "edit" ? "Saving..." : "Creating...")

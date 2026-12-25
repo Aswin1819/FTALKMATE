@@ -1,324 +1,141 @@
-import React, { useState, useEffect } from 'react';
-import axiosInstance from '../../../features/auth/axiosInstance'; // Use your axios instance
-import roomApi from '../../../api/roomApi'; 
-import { motion } from 'framer-motion';
-import { Button } from '../../../components/ui/button';
-import { Input } from '../../../components/ui/input';
-import { Search, Star, TrendingUp, Users } from 'lucide-react';
-import RoomCard from '../../../components/dashboard/RoomCard';
-import CreateRoomDialog from '../../../components/dashboard/CreateRoomDialog';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { ArrowRight, Clock, Flame, Plus, Sparkles } from 'lucide-react';
+import axiosInstance from '@/features/auth/axiosInstance';
+import roomApi from '@/api/roomApi';
+import RoomCard from '@/components/dashboard/RoomCard';
+import CreateRoomDialog from '@/components/dashboard/CreateRoomDialog';
+import RoomPasswordDialog from '@/components/dashboard/RoomPasswordDialog';
 import { useRoomActions } from './useRoomActions';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../components/ui/dialog';
 
+const WEEKLY_GOAL_HOURS = 2;
 
-const DashboardHome = () => {
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [stats, setStats] = useState({
-    daily_xp: 0,
-    current_streak: 0,
-    weekly_practice_hours: 0,
-  });
-  const [roomTypes, setRoomTypes] = useState([]);
-  const [tags, setTags] = useState([]);
-  const [languages, setLanguages] = useState([]);
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
 
-  const [recentRooms, setRecentRooms] = useState([]);
-  const [suggestedRooms, setSuggestedRooms] = useState([]);
-  const [loadingRecent, setLoadingRecent] = useState(true);
-  const [loadingSuggested, setLoadingSuggested] = useState(true);
-  const [isPremium, setIsPremium] = useState(false);
-  const user = useSelector((state)=> state.auth.user)
-  // Use shared room actions
-  const {
-    handleJoinRoom,
-    handleEditRoom,
-    closeEditDialog,
-    editingRoom,
-    editDialogOpen,
-    setEditDialogOpen,
-    formatTimeAgo,
-    showPasswordModal,
-    setShowPasswordModal,
-    passwordInput,
-    setPasswordInput,
-    joiningRoom,
-    setJoiningRoom,
-    handlePasswordSubmit,
-  } = useRoomActions();
+function Stat({ icon: Icon, label, value, hint, tone }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="h-5 w-5" /></span>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="font-display text-2xl font-semibold tabular-nums text-foreground">{value}</p>
+        {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
+      </div>
+    </div>
+  );
+}
 
+function Section({ title, action, children }) {
+  return (
+    <section className="mt-10">
+      <div className="mb-4 flex items-end justify-between">
+        <h2 className="font-display text-lg font-semibold text-foreground">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export default function DashboardHome() {
+  const user = useSelector((s) => s.auth.user);
+  const [stats, setStats] = useState(null);
+  const [recent, setRecent] = useState(null);
+  const [suggested, setSuggested] = useState(null);
+  const [meta, setMeta] = useState({ roomTypes: [], tags: [], languages: [] });
+  const [createOpen, setCreateOpen] = useState(false);
+
+  const roomActions = useRoomActions();
+  const { handleJoinRoom, handleEditRoom, closeEditDialog, editingRoom, editDialogOpen, formatTimeAgo } = roomActions;
 
   const fetchRooms = () => {
-    setLoadingRecent(true);
-    roomApi.getRecentlyJoinedRooms()
-      .then(data => setRecentRooms(data))
-      .catch(() => setRecentRooms([]))
-      .finally(() => setLoadingRecent(false));
-  
-    setLoadingSuggested(true);
-    roomApi.getSuggestedRooms()
-      .then(data => setSuggestedRooms(data))
-      .catch(() => setSuggestedRooms([]))
-      .finally(() => setLoadingSuggested(false));
+    roomApi.getRecentlyJoinedRooms().then(setRecent).catch(() => setRecent([]));
+    roomApi.getSuggestedRooms().then(setSuggested).catch(() => setSuggested([]));
   };
 
   useEffect(() => {
-    axiosInstance.get('/profile/') // Adjust endpoint if needed
-      .then(res => {
-        setStats({
-          daily_xp: res.data.daily_xp ?? 0,
-          current_streak: res.data.current_streak ?? 0,
-          weekly_practice_hours: res.data.weekly_practice_hours ?? 0,
-        });
-        setIsPremium(res.data.is_premium);
-        // console.log("ispremium:",isPremium);
-      })
-      .catch(err => {
-        // console.log(err)
-      });
+    axiosInstance.get('/profile/').then((r) => setStats(r.data)).catch(() => setStats({}));
+    fetchRooms();
+    Promise.all([roomApi.getRoomTypes(), roomApi.getTags(), roomApi.getLanguages()])
+      .then(([roomTypes, tags, languages]) => setMeta({ roomTypes, tags, languages }))
+      .catch(() => {});
   }, []);
 
-  // Fetch recent rooms
-  useEffect(() => {
-    setLoadingRecent(true);
-    roomApi.getRecentlyJoinedRooms()
-      .then(data => setRecentRooms(data))
-      .catch(() => setRecentRooms([]))
-      .finally(() => setLoadingRecent(false));
-  }, []);
+  const hours = Number(stats?.weekly_practice_hours || 0);
+  const goalPct = Math.min(100, Math.round((hours / WEEKLY_GOAL_HOURS) * 100));
+  const streak = stats?.current_streak || 0;
 
-  // Fetch suggested rooms
-  useEffect(() => {
-    setLoadingSuggested(true);
-    roomApi.getSuggestedRooms()
-      .then(data => setSuggestedRooms(data))
-      .catch(() => setSuggestedRooms([]))
-      .finally(() => setLoadingSuggested(false));
-  }, []);
-
-    // Fetch modal data
-    useEffect(() => {
-      const fetchFilters = async () => {
-        try {
-          const [roomTypesData, tagsData, languagesData] = await Promise.all([
-            roomApi.getRoomTypes(),
-            roomApi.getTags(),
-            roomApi.getLanguages(),
-          ]);
-          setRoomTypes(roomTypesData);
-          setTags(tagsData);
-          setLanguages(languagesData);
-        } catch (err) {
-          // Optionally handle error
-        }
-      };
-      fetchFilters();
-    }, []);
+  const renderRooms = (rooms, empty) => {
+    if (rooms === null) return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-[244px] animate-pulse rounded-2xl border border-border bg-card" />)}</div>;
+    if (!rooms.length) return empty;
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {rooms.map((room) => (
+          <RoomCard key={room.id} room={room} onJoin={() => handleJoinRoom(room)} onEdit={() => handleEditRoom(room)}
+            showEdit={user && room.host === user.user_id} timeAgo={formatTimeAgo(room.started_at)} />
+        ))}
+      </div>
+    );
+  };
 
   return (
-    <>
-      {/* Dashboard Header */}
-      <div className="mb-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div className="relative w-full md:w-96">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-            <Input
-              type="text"
-              placeholder="Search your rooms..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-gray-500 w-full"
-            />
-          </div>
-
-          <Button
-            onClick={() => setCreateDialogOpen(true)}
-            className="bg-gradient-to-r from-neon-purple to-neon-blue text-white hover:from-neon-purple/90 hover:to-neon-blue/90 transition-all flex items-center gap-2"
-          >
-            <span>Create Room</span>
-          </Button>
+    <div className="mx-auto max-w-6xl">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-sm text-muted-foreground">{greeting()},</p>
+          <h1 className="page-title">{user?.username || 'there'}</h1>
+        </div>
+        <div className="flex gap-2">
+          <Link to="/dashboard/explore" className="btn-ghost">Browse rooms</Link>
+          <button type="button" onClick={() => setCreateOpen(true)} className="btn-ember"><Plus className="h-4 w-4" />New room</button>
         </div>
       </div>
 
-      {/* User Stats Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
-      >
-        {/* XP Stats */}
-        <div className="glass-morphism p-4 rounded-xl flex items-center justify-between">
-          <div>
-            <h3 className="text-gray-400 text-sm">Daily XP</h3>
-            <p className="text-2xl font-bold text-white">{stats.daily_xp ?? 0} XP</p>
-            {/* Optionally show % change if you add it to backend */}
-            <p className="text-xs text-neon-purple"></p>
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl bg-ink-900 p-5 text-paper md:row-span-1">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-ink-300">This week</p>
+            <span className="text-xs text-ink-300">Goal {WEEKLY_GOAL_HOURS} h</span>
           </div>
-          <div className="h-12 w-12 rounded-full bg-neon-purple/20 flex items-center justify-center">
-            <TrendingUp className="h-6 w-6 text-neon-purple" />
+          <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{hours.toFixed(1)} <span className="text-base font-normal text-ink-300">hours spoken</span></p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-ember-500 transition-[width]" style={{ width: `${goalPct}%` }} />
           </div>
+          <p className="mt-2 text-xs text-ink-300">{goalPct >= 100 ? 'Goal reached. Nice work.' : `${goalPct}% of your weekly goal`}</p>
         </div>
+        <Stat icon={Flame} label="Streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} hint={streak ? 'Talk today to keep it going' : 'Join any room to start one'} tone="bg-saffron-100 text-saffron-700" />
+        <Stat icon={Sparkles} label="XP today" value={stats?.daily_xp ?? 0} hint={`Level ${stats?.level || user?.level || 1}`} tone="bg-mint-100 text-mint-700" />
+      </div>
 
-        {/* Streak Stats */}
-        <div className="glass-morphism p-4 rounded-xl flex items-center justify-between">
-          <div>
-            <h3 className="text-gray-400 text-sm">Current Streak</h3>
-            <p className="text-2xl font-bold text-white">{stats.current_streak ?? 0} Days</p>
-            <p className="text-xs text-neon-blue">Keep it up!</p>
+      <Section title="Pick up where you left off">
+        {renderRooms(recent, (
+          <div className="flex items-center justify-between rounded-2xl border border-dashed border-border px-5 py-6 text-sm text-muted-foreground">
+            <span className="flex items-center gap-2"><Clock className="h-4 w-4" />Rooms you join show up here while they’re still live.</span>
           </div>
-          <div className="h-12 w-12 rounded-full bg-neon-blue/20 flex items-center justify-center">
-            <Star className="h-6 w-6 text-neon-blue" />
+        ))}
+      </Section>
+
+      <Section title="Live now" action={<Link to="/dashboard/explore" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">See all <ArrowRight className="h-4 w-4" /></Link>}>
+        {renderRooms(suggested, (
+          <div className="rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+            <p className="font-display text-lg font-semibold">No rooms are live right now</p>
+            <p className="mt-1 text-sm text-muted-foreground">Start one. People browsing will see it straight away.</p>
+            <button type="button" onClick={() => setCreateOpen(true)} className="btn-ember mt-5"><Plus className="h-4 w-4" />New room</button>
           </div>
-        </div>
+        ))}
+      </Section>
 
-        {/* Language Practice */}
-        <div className="glass-morphism p-4 rounded-xl flex items-center justify-between">
-          <div>
-            <h3 className="text-gray-400 text-sm">Practice Hours</h3>
-            <p className="text-2xl font-bold text-white">{stats.weekly_practice_hours ?? 0} hrs</p>
-            <p className="text-xs text-green-400">This week</p>
-          </div>
-          <div className="h-12 w-12 rounded-full bg-green-500/20 flex items-center justify-center">
-            <Users className="h-6 w-6 text-green-400" />
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Recent Rooms Section */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        className="mb-8"
-      >
-        <h2 className="text-xl font-bold text-white mb-4">Recently Joined Rooms</h2>
-        {loadingRecent ? (
-          <div className="text-gray-400">Loading...</div>
-        ) : recentRooms.length === 0 ? (
-          <div className="text-gray-400">There is no room recently joined.</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recentRooms.map((room, index) => (
-              <RoomCard
-                key={room.id}
-                room={room}
-                index={index}
-                onJoin={() => handleJoinRoom(room)}
-                isHost={user && room.host === user.user_id}
-                onEdit={() => handleEditRoom(room)}
-                showEdit={user && room.host === user.user_id}
-                disabled={room.participant_count >= room.max_participants}
-                timeAgo={formatTimeAgo(room.started_at)}
-              />
-            ))}
-          </div>
-        )}
-      </motion.div>
-
-      {/* Suggested Rooms Section */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-      >
-        <h2 className="text-xl font-bold text-white mb-4">Suggested For You</h2>
-        {loadingSuggested ? (
-          <div className="text-gray-400">Loading...</div>
-        ) : suggestedRooms.length === 0 ? (
-          <div className="text-gray-400">No suggestions.</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {suggestedRooms.map((room, index) => (
-              <RoomCard
-                key={room.id}
-                room={room}
-                index={index}
-                onJoin={() => handleJoinRoom(room)}
-                isHost={user && room.host === user.user_id}
-                onEdit={() => handleEditRoom(room)}
-                showEdit={user && room.host === user.user_id}
-                disabled={room.participant_count >= room.max_participants}
-                timeAgo={formatTimeAgo(room.started_at)}
-              />
-            ))}
-          </div>
-        )}
-      </motion.div>
-
-      {/* Mobile floating action button */}
-      <Button
-        onClick={() => setCreateDialogOpen(true)}
-        className="fixed right-6 bottom-6 rounded-full h-16 w-16 shadow-lg md:hidden flex items-center justify-center bg-gradient-to-r from-neon-purple to-neon-blue hover:from-neon-blue hover:to-neon-purple text-white glow-purple"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-      </Button>
-
-      {/* Create Room Dialog */}
-      <CreateRoomDialog
-        isOpen={createDialogOpen}
-        onClose={() => setCreateDialogOpen(false)}
-        isPremium={isPremium}
-        roomTypes={roomTypes}
-        tags={tags}
-        languages={languages}
-      />
-
-      {/* Edit Room Dialog */}
-      <CreateRoomDialog
-        isOpen={editDialogOpen}
-        onClose={closeEditDialog}
-        onRoomCreated={() => {
-          closeEditDialog();
-          fetchRooms();
-        }}
-        initialRoom={editingRoom}
-        mode="edit"
-        isPremium={isPremium}
-        roomTypes={roomTypes}
-        tags={tags}
-        languages={languages}
-      />
-
-      {/* Private Room Password Modal */}
-      <Dialog open={showPasswordModal} onOpenChange={setShowPasswordModal}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Enter Room Password</DialogTitle>
-          </DialogHeader>
-          <Input
-            type="password"
-            placeholder="Password"
-            value={passwordInput}
-            onChange={e => setPasswordInput(e.target.value)}
-            className="mb-4"
-          />
-          <DialogFooter>
-            <Button
-              onClick={handlePasswordSubmit}
-              disabled={!passwordInput.trim()}
-            >
-              Join Room
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setShowPasswordModal(false);
-                setPasswordInput('');
-                setJoiningRoom(null);
-              }}
-            >
-              Cancel
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+      <CreateRoomDialog isOpen={createOpen} onClose={() => setCreateOpen(false)} isPremium={!!user?.is_premium}
+        roomTypes={meta.roomTypes} tags={meta.tags} languages={meta.languages} />
+      <CreateRoomDialog isOpen={editDialogOpen} onClose={closeEditDialog} onRoomCreated={() => { closeEditDialog(); fetchRooms(); }}
+        initialRoom={editingRoom} mode="edit" isPremium={!!user?.is_premium} roomTypes={meta.roomTypes} tags={meta.tags} languages={meta.languages} />
+      <RoomPasswordDialog actions={roomActions} />
+    </div>
   );
-};
-
-export default DashboardHome;
+}

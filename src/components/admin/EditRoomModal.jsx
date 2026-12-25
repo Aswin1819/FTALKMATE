@@ -202,7 +202,7 @@ const EditRoomModal = ({ isOpen, onClose, room, onRoomUpdated }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-[#1A0E29]/90 border-white/10 backdrop-blur-xl text-white max-w-md">
+      <DialogContent className="bg-[#121318]/90 border-white/10 backdrop-blur-xl text-white max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-white">Edit Room</DialogTitle>
           <DialogDescription className="text-gray-300">

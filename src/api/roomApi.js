@@ -1,3 +1,4 @@
+import { API_ORIGIN, WS_ORIGIN } from '@/config/env';
 
 import axiosInstance from '../features/auth/axiosInstance';
 
@@ -8,7 +9,7 @@ export const roomApi = {
   getLiveRooms: async (params = {}) => {
     try {
       const response = await axiosInstance.get(
-        'https://api.talkmate.aswinskumar.space/api/rooms/live/', { params });
+        `${API_ORIGIN}/api/rooms/live/`, { params });
       return response.data;
     } catch (error) {
       console.error('Error fetching live rooms:', error);
@@ -20,7 +21,7 @@ export const roomApi = {
   createRoom: async (roomData) => {
     try {
       const response = await axiosInstance.post(
-        'https://api.talkmate.aswinskumar.space/api/rooms/create/', roomData);  
+        `${API_ORIGIN}/api/rooms/create/`, roomData);  
       return response.data;
     } catch (error) {
       console.error('Error creating room:', error);
@@ -32,7 +33,7 @@ export const roomApi = {
   getRoomDetails: async (roomId) => {
     try {
       const response = await axiosInstance.get(
-        `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/`);
+        `${API_ORIGIN}/api/rooms/${roomId}/`);
       return response.data;
     } catch (error) {
       console.error('Error fetching room details:', error);
@@ -44,7 +45,7 @@ export const roomApi = {
   joinRoom: async (roomId, password = '') => {
     try {
       const response = await axiosInstance.post(
-        `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/join/`, {
+        `${API_ORIGIN}/api/rooms/${roomId}/join/`, {
           password
         });
       return response.data;
@@ -58,7 +59,7 @@ export const roomApi = {
   leaveRoom: async (roomId) => {
     try {
       const response = await axiosInstance.post(
-        `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/leave/`);
+        `${API_ORIGIN}/api/rooms/${roomId}/leave/`);
       return response.data;
     } catch (error) {
       console.error('Error leaving room:', error);
@@ -70,7 +71,7 @@ export const roomApi = {
   endRoom: async (roomId) => {
     try {
       const response = await axiosInstance.post(
-        `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/end/`);
+        `${API_ORIGIN}/api/rooms/${roomId}/end/`);
       return response.data;
     } catch (error) {
       console.error('Error ending room:', error);
@@ -82,7 +83,7 @@ export const roomApi = {
   getRoomParticipants: async (roomId) => {
     try {
       const response = await axiosInstance.get(
-        `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/participants/`);
+        `${API_ORIGIN}/api/rooms/${roomId}/participants/`);
       return response.data;
     } catch (error) {
       console.error('Error fetching room participants:', error);
@@ -94,7 +95,7 @@ export const roomApi = {
   getRoomMessages: async (roomId) => {
     try {
       const response = await axiosInstance.get(
-        `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/messages/`);
+        `${API_ORIGIN}/api/rooms/${roomId}/messages/`);
       return response.data;
     } catch (error) {
       console.error('Error fetching room messages:', error);
@@ -106,7 +107,7 @@ export const roomApi = {
   getMyRooms: async () => {
     try {
       const response = await axiosInstance.get(
-        'https://api.talkmate.aswinskumar.space/api/rooms/my-rooms/');
+        `${API_ORIGIN}/api/rooms/my-rooms/`);
       return response.data;
     } catch (error) {
       console.error('Error fetching my rooms:', error);
@@ -118,7 +119,7 @@ export const roomApi = {
   getTags: async () => {
     try {
       const response = await axiosInstance.get(
-        'https://api.talkmate.aswinskumar.space/api/rooms/tags/');
+        `${API_ORIGIN}/api/rooms/tags/`);
       return response.data;
     } catch (error) {
       console.error('Error fetching tags:', error);
@@ -130,7 +131,7 @@ export const roomApi = {
   getRoomTypes: async () => {
     try {
       const response = await axiosInstance.get(
-        'https://api.talkmate.aswinskumar.space/api/rooms/roomtypes/');
+        `${API_ORIGIN}/api/rooms/roomtypes/`);
       return response.data;
     } catch (error) {
       console.error('Error fetching room types:', error);
@@ -149,27 +150,27 @@ export const roomApi = {
   },
   reportUser: async (roomId, reportedUserId, reportData) => {
     const response = await axiosInstance.post(
-      `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/report/${reportedUserId}/`,
+      `${API_ORIGIN}/api/rooms/${roomId}/report/${reportedUserId}/`,
       reportData
     );
     return response.data;
   },
   editRoom: async (roomId, roomData) => {
     const response = await axiosInstance.patch(
-      `https://api.talkmate.aswinskumar.space/api/rooms/${roomId}/edit/`,
+      `${API_ORIGIN}/api/rooms/${roomId}/edit/`,
       roomData
     );
     return response.data;
   },
   getRecentlyJoinedRooms: async () => {
     const response = await axiosInstance.get(
-      `https://api.talkmate.aswinskumar.space/api/rooms/recently-joined/`);
+      `${API_ORIGIN}/api/rooms/recently-joined/`);
     return response.data;
 
   },
   getSuggestedRooms: async () => {
     const response = await axiosInstance.get(
-      `https://api.talkmate.aswinskumar.space/api/rooms/suggested/`);
+      `${API_ORIGIN}/api/rooms/suggested/`);
     return response.data;
 
   }

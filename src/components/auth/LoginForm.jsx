@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from '../../hooks/use-toast';
 import ForgotPasswordModal from './ForgotPasswordModal';
 import GoogleAuth from '../../api/GoogleAuth';
+import { peekReturnTo } from '@/features/auth/returnTo';
 
 
 const loginSchema = z.object({
@@ -37,10 +38,10 @@ const onSubmit = (values) => {
     .then(()=>{
       toast({
         title:"Login Successfull",
-        description : "Welcome to TalkMate.",
+        description : "Welcome to Parley.",
         variant :"success",
       });
-      navigate('/dashboard');
+      navigate(peekReturnTo() || '/dashboard', { replace: true });
     })
     .catch((err) => {
       toast({
@@ -59,9 +60,9 @@ const onSubmit = (values) => {
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Welcome Back</h2>
-        <p className="text-gray-400">Log in to your account</p>
+      <div className="mb-8">
+        <h2 className="mb-2 text-3xl text-foreground">Welcome Back</h2>
+        <p className="text-muted-foreground">Log in to your account</p>
       </div>
 
       <Form {...form}>
@@ -77,7 +78,7 @@ const onSubmit = (values) => {
                     {...field}
                     placeholder="your@email.com"
                     type="email"
-                    className="bg-white/5 border-white/10 text-white"
+                    className="h-11 rounded-xl border-border bg-muted text-foreground placeholder:text-foreground"
                   />
                 </FormControl>
                 <FormMessage />
@@ -94,7 +95,7 @@ const onSubmit = (values) => {
                     <button
                       type="button"
                       onClick={() => setIsForgotPasswordOpen(true)}
-                      className="text-xs text-neon-purple hover:text-neon-blue transition-colors"
+                      className="text-xs text-ember-400 hover:text-ember-300 transition-colors"
                     >
                       Forgot Password?
                     </button>
@@ -104,7 +105,7 @@ const onSubmit = (values) => {
                     {...field}
                     placeholder="••••••••"
                     type="password"
-                    className="bg-white/5 border-white/10 text-white"
+                    className="h-11 rounded-xl border-border bg-muted text-foreground placeholder:text-foreground"
                   />
                 </FormControl>
                 <FormMessage />
@@ -114,17 +115,18 @@ const onSubmit = (values) => {
 
           <Button
             type="submit"
-            className="w-full bg-gradient-to-r from-neon-purple to-neon-blue hover:from-neon-purple/90 hover:to-neon-blue/90 text-white glow-purple"
+            className="h-11 w-full rounded-full bg-ember-500 font-semibold text-ink-950 hover:bg-ember-400"
           >
             Login
           </Button>
         </form>
       </Form>
 
+ {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
       <div className="mt-6 grid grid-cols-1 gap-3">
         <Button
           variant="outline"
-          className="w-full bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white transition-all hover:glow-blue"
+          className="w-full bg-muted border-border text-foreground hover:bg-muted hover:text-foreground transition-all"
         >
           <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
             {/* <path
@@ -135,13 +137,14 @@ const onSubmit = (values) => {
           <GoogleAuth />
         </Button>
       </div>
+ )}
 
       <div className="mt-6 text-center">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted-foreground">
           Don't have an account?{' '}
           <button
             onClick={onToggle}
-            className="text-neon-purple hover:text-neon-blue transition-colors font-medium"
+            className="text-ember-400 hover:text-ember-300 transition-colors font-medium"
           >
             Register
           </button>

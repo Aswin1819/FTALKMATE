@@ -20,7 +20,7 @@ const RoomDetailsModal = ({ isOpen, onClose, room }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-[#1A0E29]/90 border-white/10 backdrop-blur-xl text-white max-w-2xl">
+      <DialogContent className="bg-[#121318]/90 border-white/10 backdrop-blur-xl text-white max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-white">{room.title}</DialogTitle>
           <DialogDescription className="text-gray-300">

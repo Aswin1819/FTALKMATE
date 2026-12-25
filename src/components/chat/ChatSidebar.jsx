@@ -60,22 +60,22 @@ const ChatSidebar = ({ onSelectChat, selectedChatId }) => {
   };
 
   return (
-    <div className="w-80 h-screen bg-gray-900 border-r border-gray-800 flex flex-col">
+    <div className="w-80 h-screen bg-card border-r border-border flex flex-col">
       {/* Fixed Header - Sticky at top */}
-      <div className="flex-shrink-0 p-4 border-b border-gray-800 bg-gray-900">
+      <div className="flex-shrink-0 p-4 border-b border-border bg-card">
         <div className="flex items-center gap-2 mb-4">
-          <MessageSquare className="h-5 w-5 text-violet-400" />
-          <h2 className="text-lg font-semibold text-white">Chats</h2>
+          <MessageSquare className="h-5 w-5 text-ember-600" />
+          <h2 className="text-lg font-semibold text-foreground">Chats</h2>
         </div>
         
         {/* Fixed Search Bar - Sticky below header */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search friends..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-gray-800 border-gray-700 text-white placeholder-gray-400 focus:border-violet-500 focus:ring-violet-500/20"
+            className="pl-10 bg-muted border-border text-foreground placeholder-gray-400 focus:border-violet-500 focus:ring-violet-500/20"
           />
         </div>
       </div>
@@ -86,10 +86,10 @@ const ChatSidebar = ({ onSelectChat, selectedChatId }) => {
           <div className="p-2">
             {loading ? (
               <div className="flex items-center justify-center h-32">
-                <div className="text-gray-400">Loading friends...</div>
+                <div className="text-muted-foreground">Loading friends...</div>
               </div>
             ) : filteredFriends.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-32 text-gray-400">
+              <div className="flex flex-col items-center justify-center h-32 text-muted-foreground">
                 <Users className="h-8 w-8 mb-2" />
                 <p>No friends found</p>
                 <p className="text-sm">Follow people to start chatting</p>
@@ -102,7 +102,7 @@ const ChatSidebar = ({ onSelectChat, selectedChatId }) => {
                   className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all duration-200 ${
                     selectedChatId === friend.id
                       ? 'bg-violet-600/20 border border-violet-500/30 shadow-lg shadow-violet-500/10'
-                      : 'hover:bg-gray-800/50 hover:border-gray-700 border border-transparent'
+                      : 'hover:bg-muted hover:border-border border border-transparent'
                   }`}
                 >
                   <div className="relative">
@@ -113,20 +113,20 @@ const ChatSidebar = ({ onSelectChat, selectedChatId }) => {
                       </AvatarFallback>
                     </Avatar>
                     {friend.is_online && (
-                      <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 rounded-full border-2 border-gray-900 shadow-lg" />
+                      <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 rounded-full border-2 border-border shadow-lg" />
                     )}
                   </div>
                   
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-medium text-white truncate">
+                      <h3 className="font-medium text-foreground truncate">
                         {friend.username}
                       </h3>
-                      <span className="text-xs text-gray-400">
+                      <span className="text-xs text-muted-foreground">
                         {formatLastSeen(friend.last_seen)}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-400 truncate">
+                    <p className="text-sm text-muted-foreground truncate">
                       {friend.is_online ? 'Online' : 'Offline'}
                     </p>
                   </div>

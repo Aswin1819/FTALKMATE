@@ -272,16 +272,16 @@ const ChatWindow = ({ selectedFriend }) => {
 
   if (!selectedFriend) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-900">
-        <div className="text-gray-400 text-lg">Select a friend to start chatting</div>
+      <div className="flex items-center justify-center h-screen bg-card">
+        <div className="text-muted-foreground text-lg">Select a friend to start chatting</div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-screen bg-gray-900">
+    <div className="flex flex-col h-screen bg-card">
       {/* Chat Header */}
-      <div className="flex items-center gap-3 p-4 border-b border-gray-800 bg-gray-900 flex-shrink-0">
+      <div className="flex items-center gap-3 p-4 border-b border-border bg-card flex-shrink-0">
         <div className="relative">
           <Avatar className="h-10 w-10">
             <AvatarImage src={selectedFriend?.avatar} />
@@ -290,18 +290,18 @@ const ChatWindow = ({ selectedFriend }) => {
             </AvatarFallback>
           </Avatar>
           {selectedFriend?.is_online && (
-            <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 rounded-full border-2 border-gray-900 shadow-lg" />
+            <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 rounded-full border-2 border-border shadow-lg" />
           )}
         </div>
 
         <div className="flex-1">
-          <h3 className="font-semibold text-white text-lg">{selectedFriend?.username}</h3>
-          <p className="text-sm text-gray-400">
+          <h3 className="font-semibold text-foreground text-lg">{selectedFriend?.username}</h3>
+          <p className="text-sm text-muted-foreground">
             {selectedFriend?.is_online ? 'Online' : 'Offline'}
           </p>
         </div>
 
-        <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white hover:bg-gray-800">
+        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hover:bg-muted">
           <MoreVertical className="h-5 w-5" />
         </Button>
       </div>
@@ -312,13 +312,13 @@ const ChatWindow = ({ selectedFriend }) => {
           <div className="p-4">
             {loading ? (
               <div className="flex items-center justify-center h-32">
-                <div className="text-gray-400">Loading messages...</div>
+                <div className="text-muted-foreground">Loading messages...</div>
               </div>
             ) : (
               <div className="space-y-4">
                 {allMessages.length === 0 ? (
                   <div className="flex items-center justify-center h-32">
-                    <div className="text-gray-500 text-center">
+                    <div className="text-muted-foreground text-center">
                       <p>No messages yet</p>
                       <p className="text-sm">Start a conversation with {selectedFriend?.username}</p>
                     </div>
@@ -340,9 +340,9 @@ const ChatWindow = ({ selectedFriend }) => {
                           {/* Message bubble */}
                           <div
                             className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl shadow-lg ${isFromCurrentUser
-                                ? `bg-gradient-to-r from-violet-600 to-purple-600 text-white ${message.isPending ? 'opacity-70' : ''
+                                ? `bg-ember-500 text-white ${message.isPending ? 'opacity-70' : ''
                                 }`
-                                : 'bg-gray-700 text-white border border-gray-600'
+                                : 'bg-muted text-foreground border border-border'
                               }`}
                           >
                             <p className="text-sm leading-relaxed">{message.content}</p>
@@ -368,12 +368,12 @@ const ChatWindow = ({ selectedFriend }) => {
 
                 {isTyping && (
                   <div className="flex justify-start">
-                    <div className="bg-gray-700 text-white px-4 py-3 rounded-2xl border border-gray-600">
+                    <div className="bg-muted text-foreground px-4 py-3 rounded-2xl border border-border">
                       <div className="flex items-center space-x-1">
                         <div className="flex space-x-1">
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                          <div className="w-2 h-2 bg-ink-300 rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-ink-300 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                          <div className="w-2 h-2 bg-ink-300 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                         </div>
                         <span className="text-sm italic ml-2">{selectedFriend?.username} is typing...</span>
                       </div>
@@ -389,7 +389,7 @@ const ChatWindow = ({ selectedFriend }) => {
       </div>
 
       {/* Message Input */}
-      <div className="p-4 border-t border-gray-800 bg-gray-900 flex-shrink-0">
+      <div className="p-4 border-t border-border bg-card flex-shrink-0">
         <div className="flex gap-3">
           <Input
             value={newMessage}
@@ -397,19 +397,19 @@ const ChatWindow = ({ selectedFriend }) => {
             onKeyPress={handleKeyPress}
             placeholder={`Message ${selectedFriend?.username}...`}
             disabled={!chatWebSocketService.isConnected}
-            className="flex-1 bg-gray-800 border-gray-700 text-white placeholder-gray-400 focus:border-violet-500 focus:ring-violet-500/20 rounded-xl disabled:opacity-50"
+            className="flex-1 bg-muted border-border text-foreground placeholder-gray-400 focus:border-violet-500 focus:ring-violet-500/20 rounded-xl disabled:opacity-50"
           />
           <Button
             onClick={sendMessage}
             disabled={!newMessage.trim() || !chatWebSocketService.isConnected}
-            className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 disabled:opacity-50 rounded-xl px-4"
+            className="bg-ember-500 hover:bg-ember-600 disabled:opacity-50 rounded-xl px-4"
           >
             <Send className="h-4 w-4" />
           </Button>
         </div>
 
         {!chatWebSocketService.isConnected && (
-          <div className="text-xs text-red-400 mt-2 text-center">
+          <div className="text-xs text-red-600 mt-2 text-center">
             Connection lost. Trying to reconnect...
           </div>
         )}

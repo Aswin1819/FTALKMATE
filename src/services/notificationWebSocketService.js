@@ -1,3 +1,4 @@
+import { API_ORIGIN, WS_ORIGIN } from '@/config/env';
 import { fetchAccessToken } from "../api/auth";
 
 class NotificationWebSocketService {
@@ -16,7 +17,7 @@ class NotificationWebSocketService {
       return;
     }
 
-    const wsUrl = `wss://api.talkmate.aswinskumar.space/ws/notifications/?token=${token}`;
+    const wsUrl = `${WS_ORIGIN}/ws/notifications/?token=${token}`;
     
     try {
       this.socket = new WebSocket(wsUrl);
