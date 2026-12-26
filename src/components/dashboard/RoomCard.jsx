@@ -1,138 +1,105 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Button } from '../../components/ui/button';
-import { Card, CardHeader, CardContent, CardFooter } from '../../components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar';
-import { Mic, Video, Users, Lock, Pencil, Clock, Globe } from 'lucide-react';
+import { Lock, Pencil } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-const RoomCard = ({
-  room,
-  index = 0,
-  onJoin,
-  isHost = false,
-  onEdit,
-  showEdit = false,
-  disabled = false,
-  timeAgo = '',
-}) => {
-  const tags = room.tags ? room.tags.map(tag => typeof tag === 'string' ? tag : tag.name) : [];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="h-full"
-    >
-      <Card className="relative h-full flex flex-col overflow-hidden bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 hover:scale-105">
-
-
-        {showEdit && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-2 right-2 z-10"
-            onClick={onEdit}
-            title="Edit Room"
-          >
-            <Pencil className="h-5 w-5 text-neon-purple" />
-          </Button>
-        )}
-        <CardHeader className="pb-2">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center flex-1 mr-2">
-              {room.is_private && (
-                <Lock className="h-4 w-4 text-yellow-400 flex-shrink-0 mr-1" />
-              )}
-              <h3 className="text-xl font-semibold text-white group-hover:text-neon-purple transition-colors">
-                {room.title}
-              </h3>
-            </div>
-            {/* {showEdit && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="z-10"
-                onClick={onEdit}
-                title="Edit Room"
-              >
-                <Pencil className="h-5 w-5 text-neon-purple" />
-              </Button>
-            )} */}
-          </div>
-          {room.description && (
-            <p className="text-sm text-gray-400 mt-1 line-clamp-2">
-              {room.description}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-1 mt-2">
-            {room.language_name && (
-              <span className="bg-neon-blue/10 border-neon-blue/20 text-neon-blue text-xs px-2 py-1 rounded-full flex items-center">
-                <Globe className="h-3 w-3 mr-1" />
-                {room.language_name}
-              </span>
-            )}
-            {room.room_type_name && (
-              <span className="bg-neon-purple/10 border-neon-purple/20 text-neon-purple text-xs px-2 py-1 rounded-full">
-                {room.room_type_name}
-              </span>
-            )}
-            {tags.slice(0, 2).map((tag, i) => (
-              <span key={tag + i} className="text-xs px-2 py-1 rounded-full bg-white/5 border-white/10 text-gray-300">
-                {tag}
-              </span>
-            ))}
-            {tags.length > 2 && (
-              <span className="text-xs px-2 py-1 rounded-full bg-white/5 border-white/10 text-gray-300">
-                +{tags.length - 2}
-              </span>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="pb-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center">
-              <Avatar className="h-8 w-8 border border-white/10">
-                <AvatarImage src={room.host_avatar || '/default-avatar.png'} />
-                <AvatarFallback className="bg-gradient-to-r from-neon-purple to-neon-blue text-white text-xs">
-                  {room.host_username?.[0]?.toUpperCase() || 'U'}
-                </AvatarFallback>
-              </Avatar>
-              <span className="text-sm text-gray-400 ml-2">by {room.host_username || 'Unknown'}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex items-center">
-                <Users className="h-4 w-4 text-gray-400 mr-1" />
-                <span className="text-sm text-gray-400">
-                  {room.participant_count || 0}/{room.max_participants}
-                </span>
-              </div>
-              {room.hasVideo ? (
-                <Video className="h-4 w-4 text-neon-purple" />
-              ) : (
-                <Mic className="h-4 w-4 text-neon-blue" />
-              )}
-            </div>
-          </div>
-          {timeAgo && (
-            <div className="flex items-center text-xs text-gray-500">
-              <Clock className="h-3 w-3 mr-1" />
-              Started {timeAgo}
-            </div>
-          )}
-        </CardContent>
-        <CardFooter>
-          <Button
-            onClick={onJoin}
-            disabled={disabled}
-            className="w-full bg-gradient-to-r from-neon-blue to-neon-purple text-white hover:from-neon-purple hover:to-neon-blue transition-all hover:glow-purple disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {disabled ? 'Room Full' : 'Join Room'}
-          </Button>
-        </CardFooter>
-      </Card>
-    </motion.div>
-  );
+const LEVELS = ['beginner', 'intermediate', 'advanced'];
+const LEVEL_STYLE = {
+  beginner: 'bg-mint-50 text-mint-700 ring-mint-200',
+  intermediate: 'bg-saffron-50 text-saffron-800 ring-saffron-200',
+  advanced: 'bg-ember-50 text-ember-700 ring-ember-200',
 };
 
-export default RoomCard;
+export function roomLevel(room) {
+  const names = (room.tags || []).map((t) => (typeof t === 'string' ? t : t.name).toLowerCase());
+  return LEVELS.find((l) => names.includes(l)) || null;
+}
+
+const TONES = ['bg-ember-100 text-ember-800', 'bg-mint-100 text-mint-800', 'bg-saffron-100 text-saffron-900', 'bg-sky-100 text-sky-800', 'bg-rose-100 text-rose-800', 'bg-ink-100 text-ink-700'];
+
+function Seat({ person, size = 'h-11 w-11' }) {
+  if (!person) {
+    return <span className={cn(size, 'rounded-full border-2 border-dashed border-border')} aria-hidden="true" />;
+  }
+  return (
+    <span className="relative" title={person.username}>
+      <span className={cn(size, 'grid place-items-center overflow-hidden rounded-full font-display text-sm font-semibold ring-2 ring-card', TONES[person.user_id % TONES.length])}>
+        {person.avatar
+          ? <img src={person.avatar} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+          : person.username?.[0]?.toUpperCase()}
+      </span>
+      {person.role === 'host' && (
+        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-foreground px-1.5 text-[9px] font-bold uppercase leading-4 text-background">host</span>
+      )}
+      {person.is_muted === false && (
+        <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-card bg-mint-500" title="Mic on" />
+      )}
+    </span>
+  );
+}
+
+/**
+ * Room card, modelled on how language-exchange lobbies present rooms:
+ * language and level up top, topic as the title, and one seat per place so
+ * you can see who's talking and how much room is left before you join.
+ */
+export default function RoomCard({ room, onJoin, onEdit, showEdit = false, timeAgo = '' }) {
+  const people = room.participants_preview || [];
+  const seats = Math.max(room.max_participants || 0, people.length);
+  const count = room.participant_count ?? people.length;
+  const full = count >= room.max_participants;
+  const level = roomLevel(room);
+  const otherTags = (room.tags || [])
+    .map((t) => (typeof t === 'string' ? t : t.name))
+    .filter((n) => !LEVELS.includes(n.toLowerCase()));
+
+  return (
+    <article className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-[0_12px_32px_-16px_rgba(20,20,30,0.25)]">
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {room.language_name && (
+            <span className="rounded-md bg-foreground px-2 py-0.5 text-xs font-semibold text-background">{room.language_name}</span>
+          )}
+          {level && (
+            <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium capitalize ring-1 ring-inset', LEVEL_STYLE[level])}>{level}</span>
+          )}
+          {room.is_private && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground"><Lock className="h-3 w-3" />Private</span>
+          )}
+        </div>
+        {showEdit && (
+          <button type="button" onClick={onEdit} className="-m-1 rounded-lg p-1.5 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100" aria-label="Edit room">
+            <Pencil className="h-4 w-4" />
+          </button>
+        )}
+      </header>
+
+      <h3 className="mt-3 line-clamp-2 font-display text-lg font-semibold leading-snug text-foreground">{room.title}</h3>
+      <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-muted-foreground">
+        {room.description || [room.room_type_name, ...otherTags].filter(Boolean).join(' · ') || 'Open conversation'}
+      </p>
+
+      <div className="mt-5 flex flex-wrap gap-2.5" aria-label={`${count} of ${room.max_participants} seats taken`}>
+        {Array.from({ length: seats }, (_, i) => <Seat key={i} person={people[i]} />)}
+      </div>
+
+      <footer className="mt-auto flex items-center justify-between gap-3 pt-5">
+        <p className="text-xs text-muted-foreground">
+          <span className={cn('font-semibold', full ? 'text-ember-600' : 'text-foreground')}>{count}/{room.max_participants}</span>
+          {timeAgo && <> · started {timeAgo.toLowerCase()}</>}
+        </p>
+        <button
+          type="button"
+          onClick={onJoin}
+          disabled={full}
+          className={cn(
+            'rounded-full px-4 py-2 text-sm font-semibold transition',
+            full ? 'cursor-not-allowed bg-muted text-muted-foreground' : 'bg-foreground text-background hover:bg-ember-600',
+          )}
+        >
+          {full ? 'Full' : 'Join'}
+        </button>
+      </footer>
+    </article>
+  );
+}
+
+export { Seat };

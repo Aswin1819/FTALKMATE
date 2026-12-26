@@ -1,55 +1,21 @@
-import React, { useEffect } from 'react';
-import Header from '../../components/index/Header';
-import Hero from '../../components/index/Hero';
-import Features from '../../components/index/Features';
-import Comparison from '../../components/index/Comparison';
-import Testimonials from '../../components/index/Testimonials';
-import Premium from '../../components/index/Premium';
-import Footer from '../../components/index/Footer';
+import { useEffect } from 'react';
+import {
+  LandingHeader, Hero, LanguageStrip, HowItWorks, Features, PlusBand, LandingFooter,
+} from '@/components/landing/Landing';
 
-const Index = () => {
-  useEffect(() => {
-    // Set title
-    document.title = "TalkMate - Connect Globally, Speak Fluently";
-    
-    // Initial animations
-    const animateOnScroll = () => {
-      const elements = document.querySelectorAll('.scroll-animate');
-      
-      elements.forEach((element) => {
-        const rect = element.getBoundingClientRect();
-        const isVisible = (rect.top <= window.innerHeight * 0.8);
-        
-        if (isVisible) {
-          element.classList.add('animate-fade-in');
-        }
-      });
-    };
-    
-    // Run once on load
-    animateOnScroll();
-    
-    // Add scroll listener
-    window.addEventListener('scroll', animateOnScroll);
-    
-    return () => {
-      window.removeEventListener('scroll', animateOnScroll);
-    };
-  }, []);
-  
+export default function Index() {
+  useEffect(() => { document.title = 'Parley · Speak it to learn it'; }, []);
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <Header />
+      <LandingHeader />
       <main>
         <Hero />
+        <LanguageStrip />
+        <HowItWorks />
         <Features />
-        <Comparison />
-        <Testimonials />
-        <Premium />
+        <PlusBand />
       </main>
-      <Footer />
+      <LandingFooter />
     </div>
   );
-};
-
-export default Index;
+}

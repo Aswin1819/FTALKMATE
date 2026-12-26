@@ -146,3 +146,24 @@ export const updateUserProfile = createAsyncThunk(
     }
   }
 );
+/**
+ * Reconcile the persisted user with the server session (cookies are the
+ * source of truth). Runs quietly in the background: no loading spinner.
+ */
+export const syncSession = createAsyncThunk(
+  'auth/syncSession',
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get('/current-user/');
+      const u = data.user;
+      const p = u.profile_summary || {};
+      return {
+        user_id: u.id, username: u.username, email: u.email, is_verified: u.is_verified,
+        is_premium: !!p.is_premium, avatar: p.avatar ?? null, level: p.level ?? 1,
+        followers_count: p.followers ?? 0, following_count: p.following ?? 0, friends_count: p.friends ?? 0,
+      };
+    } catch (err) {
+      return rejectWithValue({ status: err.response?.status });
+    }
+  }
+);

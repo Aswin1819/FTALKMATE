@@ -1,3 +1,4 @@
+import { API_ORIGIN, WS_ORIGIN } from '@/config/env';
 import { fetchAccessToken } from "../api/auth";
 
 class ChatWebSocketService {
@@ -17,7 +18,7 @@ class ChatWebSocketService {
       return false;
     }
 
-    const wsUrl = `wss://api.talkmate.aswinskumar.space/ws/chat/?token=${token}`;
+    const wsUrl = `${WS_ORIGIN}/ws/chat/?token=${token}`;
     
     try {
       this.socket = new WebSocket(wsUrl);

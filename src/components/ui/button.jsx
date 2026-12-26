@@ -20,7 +20,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         neon: "bg-transparent border border-neon-purple text-white hover:glow-purple transition-all duration-300",
-        gradient: "bg-gradient-to-r from-neon-purple to-neon-blue text-white hover:from-neon-blue hover:to-neon-purple transition-all duration-300",
+        gradient: "bg-ember-500 text-white hover:bg-ember-600 rounded-full transition-colors",
       },
       size: {
         default: "h-10 px-4 py-2",

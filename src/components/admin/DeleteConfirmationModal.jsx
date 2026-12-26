@@ -33,7 +33,7 @@ const DeleteConfirmationModal = ({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
-      <AlertDialogContent className="bg-[#1A0E29]/90 border-white/10 backdrop-blur-xl text-white">
+      <AlertDialogContent className="bg-[#121318]/90 border-white/10 backdrop-blur-xl text-white">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-white">{title}</AlertDialogTitle>
           <AlertDialogDescription className="text-gray-300">

@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../components/ui/accordion';
-import Header from '../../components/index/Header';
+import { LandingHeader as Header } from '@/components/landing/Landing';
 import { toast } from '../../hooks/use-toast';
 import axiosInstance from '../../features/auth/axiosInstance';
 import { setUser } from '../../features/auth/authSlice';
@@ -105,7 +105,7 @@ const Subscription = () => {
                 key,
                 amount,
                 currency,
-                name: 'TalkMate',
+                name: 'Parley',
                 description: plan.name,
                 order_id,
                 handler: async function (response) {
@@ -129,7 +129,7 @@ const Subscription = () => {
                     email: user.email,
                 },
                 theme: {
-                    color: '#9b87f5',
+                    color: '#FF7A4D',
                 },
                 modal: {
                     ondismiss: () => setPaymentLoading(false),
@@ -183,13 +183,13 @@ const Subscription = () => {
         const finalPrice = getFinalPriceForPlan(plan);
 
         return (
-            <Card className={`transition-all ${isCurrent ? 'border-2 border-neon-purple/80 shadow-neon-purple/30' : 'border-white/10'} bg-[#1A0E29]/40 backdrop-blur-md shadow-lg text-white relative`}>
+            <Card className={`transition-all ${isCurrent ? 'border-2 border-neon-purple/80 shadow-neon-purple/30' : 'border-border'} bg-card backdrop-blur-md shadow-lg text-foreground relative`}>
                 {isCurrent && (
                     <Badge className="absolute top-4 right-4 bg-neon-purple text-white z-10">Current Plan</Badge>
                 )}
                 <CardHeader>
                     <CardTitle>{plan.name}</CardTitle>
-                    <CardDescription className="text-gray-400">
+                    <CardDescription className="text-muted-foreground">
                         {plan.price === 0 ? '₹0 / month' : `₹${plan.price} / month`}
                     </CardDescription>
                 </CardHeader>
@@ -198,17 +198,17 @@ const Subscription = () => {
                         {getFeatures(plan).map((feature, idx) => (
                             <li key={idx} className="flex items-start">
                                 {feature.disabled ? (
-                                    <X className="h-5 w-5 text-gray-500 mr-3 flex-shrink-0 mt-0.5" />
+                                    <X className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0 mt-0.5" />
                                 ) : (
-                                    <Check className={`h-5 w-5 ${isCurrent ? 'text-neon-purple' : 'text-green-400'} mr-3 flex-shrink-0 mt-0.5`} />
+                                    <Check className={`h-5 w-5 ${isCurrent ? 'text-ember-600' : 'text-mint-700'} mr-3 flex-shrink-0 mt-0.5`} />
                                 )}
-                                <span className={feature.disabled ? 'text-gray-500' : ''}>{feature.text}</span>
+                                <span className={feature.disabled ? 'text-muted-foreground' : ''}>{feature.text}</span>
                             </li>
                         ))}
                         {discount > 0 && (
-                            <div className="text-green-400 text-sm mt-2">
+                            <div className="text-mint-700 text-sm mt-2">
                                 Discounted: <span className="font-bold">₹{finalPrice}</span>
-                                <span className="ml-2 text-gray-400 line-through">₹{plan.price}</span>
+                                <span className="ml-2 text-muted-foreground line-through">₹{plan.price}</span>
                             </div>
                         )}
                     </ul>
@@ -222,7 +222,7 @@ const Subscription = () => {
                         <Button
                             onClick={() => onUpgrade(plan)}
                             loading={paymentLoading && selectedPlan?.id === plan.id}
-                            className="w-full bg-neon-purple hover:bg-neon-purple/90 hover:glow-purple"
+                            className="w-full bg-neon-purple hover:bg-neon-purple/90"
                         >
                             Upgrade Now
                         </Button>
@@ -240,23 +240,23 @@ const Subscription = () => {
     const currentPlan = getCurrentPlan();
 
     return (
-        <div className="min-h-screen bg-[#13071D]">
+        <div className="min-h-screen bg-background">
             <Header />
             <main className="container mx-auto px-4 pt-24 pb-12">
                 <div className="max-w-5xl mx-auto">
-                    <h1 className="text-3xl md:text-4xl font-bold mb-2 text-white">Subscription Plans</h1>
-                    <p className="text-gray-400 mb-8">Choose the best plan for your language journey.</p>
+                    <h1 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">Subscription Plans</h1>
+                    <p className="text-muted-foreground mb-8">Choose the best plan for your language journey.</p>
 
                     {user && currentPlan && (
-                        <Card className="mb-8 bg-[#1A0E29]/60 border-neon-purple/40 backdrop-blur-md shadow-lg text-white overflow-hidden">
-                            <CardHeader className="bg-gradient-to-r from-[#1A0E29] to-[#1A0E29]/80">
+                        <Card className="mb-8 bg-card border-neon-purple/40 backdrop-blur-md shadow-lg text-foreground overflow-hidden">
+                            <CardHeader className="bg-ember-500">
                                 <CardTitle className="flex items-center justify-between">
                                     <span>Your Current Plan</span>
                                     <Badge className="bg-neon-purple text-white">
                                         {currentPlan.name}
                                     </Badge>
                                 </CardTitle>
-                                <CardDescription className="text-gray-400">
+                                <CardDescription className="text-muted-foreground">
                                     {currentPlan.price === 0
                                         ? 'You are on the Free plan. Upgrade to unlock more features!'
                                         : 'You have access to all premium features.'}
@@ -267,17 +267,17 @@ const Subscription = () => {
                                     {getFeatures(currentPlan).map((feature, idx) => (
                                         <li key={idx} className="flex items-start">
                                             {feature.disabled ? (
-                                                <X className="h-5 w-5 text-gray-500 mr-3 flex-shrink-0 mt-0.5" />
+                                                <X className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0 mt-0.5" />
                                             ) : (
-                                                <Check className="h-5 w-5 text-neon-purple mr-3 flex-shrink-0 mt-0.5" />
+                                                <Check className="h-5 w-5 text-ember-600 mr-3 flex-shrink-0 mt-0.5" />
                                             )}
-                                            <span className={feature.disabled ? 'text-gray-500' : ''}>{feature.text}</span>
+                                            <span className={feature.disabled ? 'text-muted-foreground' : ''}>{feature.text}</span>
                                         </li>
                                     ))}
                                     {getDaysRemaining() !== null && (
                                         <li key="days-remaining" className="flex items-start">
-                                            <Check className="h-5 w-5 text-neon-purple mr-3 flex-shrink-0 mt-0.5" />
-                                            <span className="text-gray-400">
+                                            <Check className="h-5 w-5 text-ember-600 mr-3 flex-shrink-0 mt-0.5" />
+                                            <span className="text-muted-foreground">
                                                 {getDaysRemaining()} day{getDaysRemaining() === 1 ? '' : 's'} remaining
                                             </span>
                                         </li>
@@ -307,10 +307,10 @@ const Subscription = () => {
 
                     {/* Subscription History */}
                     {history.length > 0 && (
-                        <div className="text-white mt-12">
+                        <div className="text-foreground mt-12">
                             <h2 className="text-2xl font-semibold mb-4">Subscription History</h2>
                             <div className="overflow-x-auto">
-                                <table className="min-w-full bg-[#1A0E29]/60 rounded-md border border-white/10">
+                                <table className="min-w-full bg-card rounded-md border border-border">
                                     <thead>
                                         <tr>
                                             <th className="px-4 py-2 text-left">Plan</th>
@@ -331,7 +331,7 @@ const Subscription = () => {
                                                 return `${day}/${month}/${year}`;
                                             };
                                             return (
-                                                <tr key={idx} className="border-t border-white/10">
+                                                <tr key={idx} className="border-t border-border">
                                                     <td className="px-4 py-2">{entry.plan.name}</td>
                                                     <td className="px-4 py-2">₹{entry.plan.price}</td>
                                                     <td className="px-4 py-2">{formatDate(startDate)}</td>

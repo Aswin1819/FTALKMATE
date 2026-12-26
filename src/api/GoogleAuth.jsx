@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux';
 import { setUser } from '../features/auth/authSlice';
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 import { toast } from '../hooks/use-toast';
+import { peekReturnTo } from '@/features/auth/returnTo';
 
 const GoogleAuth = () => {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ const GoogleAuth = () => {
         if (data.user) {
           dispatch(setUser(data.user));
           // console.log('User state updated:', data.user);
-          navigate('/dashboard');
+          navigate(peekReturnTo() || '/dashboard', { replace: true });
         } else {
           console.error('No user data in response');
           throw new Error('Invalid response format');

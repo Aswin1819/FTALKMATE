@@ -24,7 +24,7 @@ const Chat = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-950">
+    <div className="flex h-screen bg-card">
       {/* Persistent ChatSidebar - Fixed width, full height */}
       <ChatSidebar onSelectChat={handleSelectChat} selectedChatId={selectedFriend?.id} />
       
@@ -34,14 +34,14 @@ const Chat = () => {
           <ChatWindow selectedFriend={selectedFriend} />
         ) : (
           // Placeholder when no friend is selected
-          <div className="flex-1 flex flex-col items-center justify-center bg-gray-900">
+          <div className="flex-1 flex flex-col items-center justify-center bg-card">
             <div className="text-center space-y-4">
               <div className="w-20 h-20 bg-violet-600/20 rounded-full flex items-center justify-center mx-auto">
-                <MessageSquare className="h-10 w-10 text-violet-400" />
+                <MessageSquare className="h-10 w-10 text-ember-600" />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-white mb-2">Select a chat to start messaging</h3>
-                <p className="text-gray-400">Choose a friend from the sidebar to begin your conversation</p>
+                <h3 className="text-xl font-semibold text-foreground mb-2">Select a chat to start messaging</h3>
+                <p className="text-muted-foreground">Choose a friend from the sidebar to begin your conversation</p>
               </div>
             </div>
           </div>

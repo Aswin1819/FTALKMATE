@@ -1,7 +1,8 @@
+import { API_ORIGIN, WS_ORIGIN } from '@/config/env';
 import axios from 'axios';
 
 const adminInstance = axios.create({
-  baseURL: 'https://api.talkmate.aswinskumar.space/api/admin',
+  baseURL: `${API_ORIGIN}/api/admin`,
   withCredentials: true,
   headers: {
     'Accept': 'application/json',

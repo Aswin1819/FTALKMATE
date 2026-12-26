@@ -17,7 +17,7 @@ const ReportDetailsModal = ({ isOpen, onClose, report }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-[#1A0E29]/90 border-white/10 backdrop-blur-xl text-white max-w-lg">
+      <DialogContent className="bg-[#121318]/90 border-white/10 backdrop-blur-xl text-white max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-white flex items-center">
             <Badge className="mr-2 bg-red-500/20 text-red-400 hover:bg-red-500/30">

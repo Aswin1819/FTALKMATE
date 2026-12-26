@@ -1,67 +1,50 @@
-import React from 'react';
 import { motion } from 'framer-motion';
+import Logo from '@/components/brand/Logo';
 
-const AuthLayout = ({ children, illustration, title, subtitle }) => {
-  return (
-    <div className="min-h-screen flex flex-col md:flex-row w-full">
-      {/* Left panel with illustration */}
-      <div className="w-full md:w-1/2 bg-gradient-to-br from-[#13071D] via-[#321463] to-[#13071D] p-6 md:p-12 flex flex-col items-center justify-center relative overflow-hidden">
-        {/* Background effects */}
-        <div className="absolute top-0 left-0 w-full h-full">
-          <div className="absolute top-1/3 left-1/4 w-64 h-64 rounded-full bg-neon-purple/20 filter blur-3xl"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full bg-neon-blue/20 filter blur-3xl"></div>
-        </div>
+const PHRASES = [
+  ['¿Qué tal tu día?', 'Spanish'],
+  ['今日はどうでしたか？', 'Japanese'],
+  ['ഇന്ന് എങ്ങനെയുണ്ടായിരുന്നു?', 'Malayalam'],
+  ['Comment s’est passée ta journée ?', 'French'],
+  ['आज का दिन कैसा रहा?', 'Hindi'],
+];
 
-        {/* Floating particles */}
-        <div className="absolute inset-0 z-0">
-          {Array.from({ length: 15 }).map((_, i) => (
-            <div
-              key={i}
-              className="absolute rounded-full bg-white/10"
-              style={{
-                top: `${Math.random() * 100}%`,
-                left: `${Math.random() * 100}%`,
-                width: `${Math.random() * 6 + 2}px`,
-                height: `${Math.random() * 6 + 2}px`,
-                opacity: Math.random() * 0.5 + 0.2,
-                animation: `float ${Math.random() * 10 + 15}s infinite ease-in-out`,
-                animationDelay: `${Math.random() * 5}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Illustration section */}
-        <div className="z-10 w-full max-w-md">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="w-full"
-          >
-            {illustration}
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            className="mt-8 text-center"
-          >
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">{title}</h1>
-            <p className="text-gray-300">{subtitle}</p>
-          </motion.div>
-        </div>
+/** Shared shell for sign-in, sign-up, OTP and reset screens. */
+const AuthLayout = ({ children, subtitle }) => (
+  <div className="flex min-h-screen w-full flex-col lg:flex-row">
+    <aside className="dark relative hidden w-full overflow-hidden border-r border-white/[0.06] bg-ink-900 lg:flex lg:w-[46%] lg:flex-col lg:justify-between lg:p-12">
+      <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-ember-500/15 blur-3xl" aria-hidden="true" />
+      <Logo className="relative" />
+      <div className="relative">
+        <h1 className="text-5xl leading-[1] text-paper xl:text-6xl">
+          Every fluent speaker<br />started <span className="accent-serif text-ember-400">mid-sentence.</span>
+        </h1>
+        <p className="mt-6 max-w-md text-paper/60">{subtitle || 'Small live rooms for practicing languages with real people.'}</p>
       </div>
+      <ul className="relative space-y-3">
+        {PHRASES.map(([text, lang], i) => (
+          <motion.li
+            key={lang}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 + i * 0.1 }}
+            className="flex w-fit items-center gap-3 rounded-2xl rounded-bl-md border border-white/[0.06] bg-ink-950/70 px-4 py-2.5"
+            style={{ marginLeft: `${(i % 3) * 1.5}rem` }}
+          >
+            <span className="text-paper">{text}</span>
+            <span className="text-[11px] uppercase tracking-wider text-paper/40">{lang}</span>
+          </motion.li>
+        ))}
+      </ul>
+    </aside>
 
-      {/* Right panel with form */}
-      <div className="w-full md:w-1/2 flex items-center justify-center p-6 md:p-12 bg-[#13071D]">
-        <div className="w-full max-w-md glass-morphism p-8 rounded-2xl border border-white/10">
-          {children}
-        </div>
+    <main className="flex flex-1 items-center justify-center px-6 py-12 sm:px-10">
+      <div className="w-full max-w-md">
+        <Logo className="mb-10 lg:hidden" />
+        {children}
       </div>
-    </div>
-  );
-};
+    </main>
+  </div>
+);
 
 export default AuthLayout;

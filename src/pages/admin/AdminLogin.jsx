@@ -1,3 +1,4 @@
+import Logo, { LogoMark } from '@/components/brand/Logo';
 import React, { useState,useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
@@ -46,7 +47,7 @@ const AdminLogin = () => {
 };
 
   return (
-    <div className="min-h-screen bg-[#13071D] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#0B0C0F] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Animated background */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 left-1/3 w-96 h-96 rounded-full bg-neon-purple/10 blur-[100px] animate-pulse-soft"></div>
@@ -55,9 +56,8 @@ const AdminLogin = () => {
 
       <div className="w-full max-w-md z-10">
         <div className="text-center mb-8">
-          <div className="text-3xl font-bold">
-            <span className="text-neon-purple">Talk</span>
-            <span className="text-white">Mate</span>
+          <div className="flex justify-center">
+            <Logo markClassName="h-10 w-10" className="text-3xl" />
           </div>
           <p className="text-gray-400 mt-2">Admin Portal</p>
         </div>

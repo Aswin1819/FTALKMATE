@@ -1,6 +1,8 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { Navigate} from 'react-router-dom';
+import { peekReturnTo } from '@/features/auth/returnTo';
+import { LogoMark } from '@/components/brand/Logo';
 
 const PublicRoute = ({ children }) => {
   const { user, isInitialized, loading } = useSelector((state) => state.auth);
@@ -10,18 +12,15 @@ const PublicRoute = ({ children }) => {
   // Show loading while checking authentication status
    if (!isInitialized || loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#13071D] to-[#2D1457]">
-        <div className="relative flex items-center justify-center">
-          <div className="w-14 h-14 border-4 border-neon-purple border-t-transparent rounded-full animate-spin"></div>
-          <span className="absolute text-neon-purple font-semibold text-lg">TM</span>
-        </div>
+      <div className="grid min-h-screen place-items-center bg-background">
+        <LogoMark className="h-10 w-10 animate-pulse" />
       </div>
     );
   }
 
   // Redirect to dashboard if user is already logged in
   if (user && user.is_verified) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={peekReturnTo() || '/dashboard'} replace />;
   }
 
   // Render the public component if no user is logged in

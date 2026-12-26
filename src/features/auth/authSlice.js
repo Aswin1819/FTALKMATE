@@ -8,8 +8,7 @@ import {
   logoutUser,
   verifyPasswordResetOtp,
   resendPasswordResetOtp,
-  resetPassword
-} from './authThunks';
+  resetPassword, syncSession } from './authThunks';
 
 
 
@@ -43,6 +42,13 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(syncSession.fulfilled, (state, action) => {
+        state.user = { ...(state.user?.user_id === action.payload.user_id ? state.user : {}), ...action.payload };
+        state.isInitialized = true;
+      })
+      .addCase(syncSession.rejected, (state, action) => {
+        if (action.payload?.status === 401) state.user = null; // session gone
+      })
       .addCase(getCurrentUser.pending, (state)=>{
         state.loading = true;
         state.error = null;

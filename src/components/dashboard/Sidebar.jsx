@@ -1,259 +1,107 @@
-import { cn } from '../../lib/utils';
-import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Home, Compass, PlusSquare, User,Users, Settings, LogOut, MessageSquare } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Button } from '../../components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar';
 import { useSelector } from 'react-redux';
-import axiosInstance from '../../features/auth/axiosInstance';
+import { Compass, Home, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, Settings, User } from 'lucide-react';
+import Logo, { LogoMark } from '@/components/brand/Logo';
+import axiosInstance from '@/features/auth/axiosInstance';
+import { cn } from '@/lib/utils';
 import { SocialListModal } from './SocialListModal';
 
-const Sidebar = ({ collapsed, onToggleCollapse, onLogout }) => {
-  const user = useSelector((state) => state.auth.user);
+const NAV = [
+  { label: 'Home', icon: Home, to: '/dashboard', exact: true },
+  { label: 'Live rooms', icon: Compass, to: '/dashboard/explore' },
+  { label: 'Messages', icon: MessageSquare, to: '/dashboard/chat' },
+  { label: 'Profile', icon: User, to: '/dashboard/profile' },
+  { label: 'Settings', icon: Settings, to: '/dashboard/settings' },
+];
+
+/**
+ * Calm, light app shell: navigation first, then a compact progress card.
+ * The social counts live on the profile; the card only links to them.
+ */
+export default function Sidebar({ collapsed, onToggleCollapse, onLogout }) {
+  const user = useSelector((s) => s.auth.user);
+  const { pathname } = useLocation();
   const [profile, setProfile] = useState(null);
-  const [socialModalOpen, setSocialModalOpen] = useState(false);
-  const [socialModalTab, setSocialModalTab] = useState('followers');
-  const location = useLocation();
-  // console.log("Sidebar rendered with user:", user);
+  const [social, setSocial] = useState(null);
 
-  const refreshProfile = () => {
-    axiosInstance.get('/profile/')
-      .then(res => setProfile(res.data))
-  };
+  const refreshProfile = () => axiosInstance.get('/profile/').then((r) => setProfile(r.data)).catch(() => {});
+  useEffect(() => { refreshProfile(); }, []);
 
-  useEffect(() => {
-    refreshProfile();
-  }, []);
+  const xp = profile?.xp || 0;
+  const level = profile?.level || user?.level || 1;
+  const inLevel = xp % 1000;
 
-  const navItems = [
-    {
-      label: "Home",
-      icon: Home,
-      to: "/dashboard",
-      activePattern: /^\/dashboard$/
-    },
-    {
-      label: "Explore",
-      icon: Compass,
-      to: "/dashboard/explore",
-      activePattern: /^\/dashboard\/explore$/
-    },
-
-    {
-      label: "Profile",
-      icon: User,
-      to: "/dashboard/profile",
-      activePattern: /^\/dashboard\/profile$/
-    },
-    {
-      label: "Settings",
-      icon: Settings,
-      to: "/dashboard/settings",
-      activePattern: /^\/dashboard\/settings$/
-    },
-    {
-      title: "Social",
-      items: [
-        {
-          name: "Chat",
-          href: "/dashboard/chat",
-          icon: MessageSquare,
-          description: "Chat with friends"
-        },
-        // {
-        //   name: "Friends",
-        //   href: "/dashboard/friends", 
-        //   icon: Users,
-        //   description: "Manage friends"
-        // }
-      ]
-    },
-  ];
-
-  const openSocial = (tab) => {
-    setSocialModalTab(tab);
-    setSocialModalOpen(true);
-  };
   return (
-    <aside
-      className={cn(
-        "bg-[#13071D]/80 backdrop-blur-lg border-r border-white/10 h-screen fixed top-0 left-0 bottom-0 transition-all duration-300 z-40",
-        collapsed ? "w-[4.5rem]" : "w-64"
-      )}
-    >
-      {/* Header/Logo */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-white/10">
+    <aside className={cn('fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border bg-card transition-[width] duration-200', collapsed ? 'w-[72px]' : 'w-60')}>
+      <div className={cn('flex h-16 items-center', collapsed ? 'justify-center' : 'justify-between pl-5 pr-3')}>
+        {collapsed ? <Link to="/dashboard" aria-label="Parley home"><LogoMark className="h-7 w-7" /></Link> : <Logo to="/dashboard" markClassName="h-7 w-7" />}
         {!collapsed && (
-          <Link to="/" className="text-xl font-bold text-white">
-            <span className="text-neon-purple">Talk</span>Mate
-          </Link>
-        )}
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onToggleCollapse}
-          className="rounded-full hover:bg-white/5 text-white"
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {collapsed ? (
-            <ChevronRight className="h-5 w-5" />
-          ) : (
-            <ChevronLeft className="h-5 w-5" />
-          )}
-        </Button>
-      </div>
-
-      {/* User profile */}
-      <div
-        className={cn(
-          "p-4 border-b border-white/10",
-          collapsed ? "flex justify-center" : "block"
-        )}
-      >
-        <div
-          className={cn(
-            "flex items-center",
-            collapsed ? "flex-col" : "flex-row"
-          )}
-        >
-          <Avatar className={cn("border-2 border-white/10", collapsed ? "h-10 w-10" : "h-12 w-12")}>
-            <AvatarImage src={profile?.avatar} />
-            <AvatarFallback>
-              {user?.username?.slice(0, 2)?.toUpperCase() || "U"}
-            </AvatarFallback>
-          </Avatar>
-
-          {!collapsed && (
-            <div className="ml-3">
-              <div className="font-medium text-white">{profile?.user?.username}</div>
-              <div className="text-sm text-white/60">Level {profile?.level}</div>
-            </div>
-          )}
-        </div>
-
-        {/* User stats */}
-        {!collapsed && profile && (
-          <>
-            <div className="mt-4 bg-white/5 p-2 rounded-lg">
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-xs text-white/60">XP</span>
-                <span className="text-xs text-white font-medium">{(profile.xp % 1000) || 0}/1000</span>
-              </div>
-              <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-neon-purple to-neon-blue" style={{ width: `${((profile.xp % 1000) / 10) || 0}%` }}></div>
-              </div>
-            </div>
-
-            {/* Social Stats */}
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              <button
-                type="button"
-                className="bg-white/5 p-2 rounded-lg w-full"
-                onClick={() => openSocial('followers')}
-              >
-                <div className="text-sm font-medium text-white">{profile.followers_count || 0}</div>
-                <div className="text-xs text-white/60">Followers</div>
-              </button>
-              <button
-                type="button"
-                className="bg-white/5 p-2 rounded-lg w-full"
-                onClick={() => openSocial('following')}
-              >
-                <div className="text-sm font-medium text-white">{profile.following_count || 0}</div>
-                <div className="text-xs text-white/60">Following</div>
-              </button>
-              <button
-                type="button"
-                className="bg-white/5 p-2 rounded-lg w-full"
-                onClick={() => openSocial('friends')}
-              >
-                <div className="text-sm font-medium text-white">{profile.friends_count || 0}</div>
-                <div className="text-xs text-white/60">Friends</div>
-              </button>
-            </div>
-
-            {/* Modal mount */}
-            <SocialListModal
-              open={socialModalOpen}
-              onOpenChange={setSocialModalOpen}
-              defaultTab={socialModalTab}
-              userId={null} // null = current user
-              onCloseProfileRefresh={refreshProfile}
-            />
-          </>
+          <button type="button" onClick={onToggleCollapse} className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Collapse sidebar">
+            <PanelLeftClose className="h-4 w-4" />
+          </button>
         )}
       </div>
 
-      {/* Navigation */}
-      <nav className="p-2 mt-2">
-        {navItems.map((item) => {
-          // Handle group items (like Social) that don't have activePattern
-          if (item.title && item.items) {
-            return (
-              <div key={item.title} className="mb-2">
-                {!collapsed && (
-                  <div className="px-3 py-2 text-xs font-medium text-white/40 uppercase tracking-wider">
-                    {item.title}
-                  </div>
-                )}
-                {item.items.map((subItem) => {
-                  const isActive = location.pathname === subItem.href;
-                  return (
-                    <Link
-                      key={subItem.name}
-                      to={subItem.href}
-                      className={cn(
-                        "flex items-center rounded-lg px-3 py-2 mb-1 transition-colors",
-                        isActive
-                          ? "bg-white/10 text-neon-purple"
-                          : "text-white/60 hover:text-white hover:bg-white/5",
-                        collapsed ? "justify-center" : ""
-                      )}
-                    >
-                      <subItem.icon className={cn("h-5 w-5", isActive ? "text-neon-purple" : "")} />
-                      {!collapsed && <span className="ml-3">{subItem.name}</span>}
-                    </Link>
-                  );
-                })}
-              </div>
-            );
-          }
-
-          // Handle regular navigation items
-          const isActive = item.activePattern.test(location.pathname);
+      <nav className="flex-1 space-y-0.5 px-3 pt-2" aria-label="Main">
+        {NAV.map(({ label, icon: Icon, to, exact }) => {
+          const active = exact ? pathname === to : pathname.startsWith(to);
           return (
             <Link
-              key={item.label}
-              to={item.to}
+              key={to}
+              to={to}
+              title={collapsed ? label : undefined}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                "flex items-center rounded-lg px-3 py-2 mb-1 transition-colors",
-                isActive
-                  ? "bg-white/10 text-neon-purple"
-                  : "text-white/60 hover:text-white hover:bg-white/5",
-                collapsed ? "justify-center" : ""
+                'flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+                collapsed && 'justify-center px-0',
+                active ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
-              <item.icon className={cn("h-5 w-5", isActive ? "text-neon-purple" : "")} />
-              {!collapsed && <span className="ml-3">{item.label}</span>}
+              <Icon className="h-[18px] w-[18px] shrink-0" />
+              {!collapsed && label}
             </Link>
           );
         })}
-
-        {/* Logout button */}
-        <button
-          onClick={onLogout}
-          className={cn(
-            "flex w-full items-center rounded-lg px-3 py-2 text-white/60 hover:text-red-400 hover:bg-white/5 transition-colors mt-4",
-            collapsed ? "justify-center" : ""
-          )}
-        >
-          <LogOut className="h-5 w-5" />
-          {!collapsed && <span className="ml-3">Logout</span>}
-        </button>
       </nav>
+
+      {!collapsed && profile && (
+        <div className="mx-3 mb-3 rounded-2xl bg-muted p-4">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Level {level}</span>
+            <span className="text-xs tabular-nums text-muted-foreground">{inLevel}/1000 XP</span>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
+            <div className="h-full rounded-full bg-ember-500" style={{ width: `${inLevel / 10}%` }} />
+          </div>
+          <div className="mt-3 flex gap-3 text-xs text-muted-foreground">
+            <button type="button" onClick={() => setSocial('followers')} className="hover:text-foreground"><b className="font-semibold text-foreground">{profile.followers_count || 0}</b> followers</button>
+            <button type="button" onClick={() => setSocial('following')} className="hover:text-foreground"><b className="font-semibold text-foreground">{profile.following_count || 0}</b> following</button>
+          </div>
+        </div>
+      )}
+
+      <div className={cn('flex items-center gap-3 border-t border-border p-3', collapsed && 'flex-col')}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-ember-100 font-display text-sm font-semibold text-ember-800">
+          {profile?.avatar ? <img src={profile.avatar} alt="" className="h-full w-full object-cover" /> : user?.username?.[0]?.toUpperCase()}
+        </span>
+        {!collapsed && (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-foreground">{user?.username}</p>
+            <p className="truncate text-xs text-muted-foreground">{user?.is_premium ? 'Parley Plus' : 'Free plan'}</p>
+          </div>
+        )}
+        <button type="button" onClick={onLogout} className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Log out" title="Log out">
+          <LogOut className="h-4 w-4" />
+        </button>
+        {collapsed && (
+          <button type="button" onClick={onToggleCollapse} className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Expand sidebar">
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      <SocialListModal open={!!social} onOpenChange={(o) => !o && setSocial(null)} defaultTab={social || 'followers'} userId={null} onCloseProfileRefresh={refreshProfile} />
     </aside>
   );
-};
-
-export default Sidebar;
+}

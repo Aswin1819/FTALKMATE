@@ -107,9 +107,9 @@ const onSubmit = (values) => {
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Create Account</h2>
-        <p className="text-gray-400">Sign up to get started</p>
+      <div className="mb-8">
+        <h2 className="mb-2 text-3xl text-foreground">Create Account</h2>
+        <p className="text-muted-foreground">Sign up to get started</p>
       </div>
 
       <Form {...form}>
@@ -124,7 +124,7 @@ const onSubmit = (values) => {
                   <Input
                     {...field}
                     placeholder="John Doe"
-                    className="bg-white/5 border-white/10 text-white"
+                    className="h-11 rounded-xl border-border bg-muted text-foreground placeholder:text-foreground"
                   />
                 </FormControl>
                 <FormMessage />
@@ -142,7 +142,7 @@ const onSubmit = (values) => {
                     {...field}
                     placeholder="your@email.com"
                     type="email"
-                    className="bg-white/5 border-white/10 text-white"
+                    className="h-11 rounded-xl border-border bg-muted text-foreground placeholder:text-foreground"
                   />
                 </FormControl>
                 <FormMessage />
@@ -160,7 +160,7 @@ const onSubmit = (values) => {
                     {...field}
                     placeholder="••••••••"
                     type="password"
-                    className="bg-white/5 border-white/10 text-white"
+                    className="h-11 rounded-xl border-border bg-muted text-foreground placeholder:text-foreground"
                   />
                 </FormControl>
                 <FormMessage />
@@ -178,7 +178,7 @@ const onSubmit = (values) => {
                     {...field}
                     placeholder="••••••••"
                     type="password"
-                    className="bg-white/5 border-white/10 text-white"
+                    className="h-11 rounded-xl border-border bg-muted text-foreground placeholder:text-foreground"
                   />
                 </FormControl>
                 <FormMessage />
@@ -188,7 +188,7 @@ const onSubmit = (values) => {
 
           <Button
             type="submit"
-            className="w-full bg-gradient-to-r from-neon-pink to-neon-purple hover:from-neon-pink/90 hover:to-neon-purple/90 text-white glow-pink"
+            className="w-full bg-ember-500 hover:bg-ember-600 text-white"
           >
             Join for Free
           </Button>
@@ -197,7 +197,7 @@ const onSubmit = (values) => {
 
       {/* <div className="mt-6 relative">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-white/10"></div>
+          <div className="w-full border-t border-border"></div>
         </div>
         <div className="relative flex justify-center text-xs uppercase">
           <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
@@ -207,7 +207,7 @@ const onSubmit = (values) => {
       <div className="mt-6 grid grid-cols-2 gap-3">
         <Button
           variant="outline"
-          className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white transition-all hover:glow-blue"
+          className="bg-muted border-border text-foreground hover:bg-muted hover:text-foreground transition-all"
           onClick={() => console.log('Google login')}
         >
           <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
@@ -220,7 +220,7 @@ const onSubmit = (values) => {
         </Button>
         <Button
           variant="outline"
-          className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white transition-all hover:glow-purple"
+          className="bg-muted border-border text-foreground hover:bg-muted hover:text-foreground transition-all"
           onClick={() => console.log('GitHub login')}
         >
           <Github className="w-5 h-5 mr-2" />
@@ -229,11 +229,11 @@ const onSubmit = (values) => {
       </div> */}
 
       <div className="mt-6 text-center">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted-foreground">
           Already have an account?{' '}
           <button
             onClick={onToggle}
-            className="text-neon-purple hover:text-neon-blue transition-colors font-medium"
+            className="text-ember-400 hover:text-ember-300 transition-colors font-medium"
           >
             Login
           </button>

@@ -1,73 +1,97 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Parley themes.
+ * Light (default): the app shell, where people browse, plan and review.
+ * Dark (.dark on <html>): the call stage and admin, where content is video.
+ * One accent (ember). Red-ish ember is also "Leave"; errors use destructive.
+ */
 @layer base {
   :root {
-    --background: 260 15% 5%;
-    --foreground: 0 0% 98%;
-    --card: 260 15% 7%;
-    --card-foreground: 0 0% 98%;
-    --popover: 260 15% 7%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 280 80% 65%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 260 10% 15%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 260 10% 15%;
-    --muted-foreground: 260 10% 70%;
-    --accent: 200 83% 58%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 40 20% 97%;
+    --foreground: 228 18% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 228 18% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 228 18% 10%;
+    --primary: 14 100% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 36 18% 93%;
+    --secondary-foreground: 228 18% 10%;
+    --muted: 36 16% 94%;
+    --muted-foreground: 228 7% 44%;
+    --accent: 36 18% 93%;
+    --accent-foreground: 228 18% 10%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 12% 88%;
+    --input: 36 12% 86%;
+    --ring: 14 100% 55%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 228 15% 5%;
+    --foreground: 36 33% 93%;
+    --card: 230 12% 8%;
+    --card-foreground: 36 33% 93%;
+    --popover: 230 12% 10%;
+    --popover-foreground: 36 33% 93%;
+    --primary: 14 100% 59%;
+    --primary-foreground: 228 15% 5%;
+    --secondary: 230 9% 14%;
+    --secondary-foreground: 36 33% 93%;
+    --muted: 230 9% 13%;
+    --muted-foreground: 30 8% 62%;
+    --accent: 230 9% 16%;
+    --accent-foreground: 36 33% 93%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 260 10% 15%;
-    --input: 260 10% 15%;
-    --ring: 260 10% 83.9%;
-    --radius: 1rem;
+    --border: 230 9% 16%;
+    --input: 230 9% 18%;
+    --ring: 14 100% 59%;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border selection:bg-white/10 selection:text-white;
-    font-family: 'Poppins', 'Inter', 'Sora', sans-serif;
-  }
-  
+  * { @apply border-border; }
+  ::selection { background: rgba(255, 91, 46, 0.22); }
+
   body {
-    @apply bg-background text-foreground antialiased overflow-x-hidden;
-    font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
-    background-image: radial-gradient(
-      circle at top right,
-      hsl(260, 15%, 10%),
-      hsl(260, 15%, 5%)
-    );
-    background-attachment: fixed;
+    @apply bg-background text-foreground antialiased overflow-x-hidden font-sans text-[15px];
+    font-feature-settings: "cv11", "ss01", "ss03";
   }
 
-  html {
-    @apply scroll-smooth;
-  }
+  html { @apply scroll-smooth; }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-bold tracking-wider;
-    font-family: 'Sora', 'Poppins', sans-serif;
-  }
+  h1, h2, h3, h4, h5, h6 { @apply font-display font-semibold; letter-spacing: -0.02em; }
 
-  h1 {
-    @apply text-4xl sm:text-5xl md:text-6xl;
-    letter-spacing: -0.5px;
-  }
+  :focus-visible { @apply outline-none ring-2 ring-ring/70 ring-offset-2 ring-offset-background; }
 
-  h2 {
-    @apply text-3xl sm:text-4xl; 
-    letter-spacing: -0.3px;
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+}
 
-  h3 {
-    @apply text-2xl sm:text-3xl;
+@layer components {
+  .surface { @apply rounded-2xl border border-border bg-card; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-ember-600 dark:text-ember-400; }
+  .accent-serif { @apply font-serif italic font-normal; letter-spacing: -0.01em; }
+  .btn-ember {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ember-500 px-5 py-2.5 text-sm font-semibold text-white
+           transition hover:bg-ember-600 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50
+           dark:text-ink-950 dark:hover:bg-ember-400;
   }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground
+           transition hover:bg-muted dark:bg-transparent dark:hover:bg-white/5;
+  }
+  .chip { @apply inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground; }
+  .page-title { @apply font-display text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]; }
 }
 
 @layer utilities {
@@ -89,27 +113,27 @@
   }
   
   .text-gradient {
-    @apply bg-gradient-to-br from-white via-white/90 to-white/70 bg-clip-text text-transparent;
+    @apply text-paper;
   }
   
   .text-gradient-purple {
-    @apply bg-gradient-to-br from-neon-purple via-neon-pink to-neon-purple/70 bg-clip-text text-transparent;
+    @apply text-ember-400;
   }
 
   .glow-blue {
-    box-shadow: 0 0 20px 2px rgba(58, 134, 255, 0.4);
+    box-shadow: 0 0 20px 2px rgba(122, 184, 255, 0.35);
   }
 
   .glow-purple {
-    box-shadow: 0 0 20px 2px rgba(139, 92, 246, 0.5);
+    box-shadow: 0 0 20px 2px rgba(255, 91, 46, 0.35);
   }
 
   .glow-pink {
-    box-shadow: 0 0 20px 2px rgba(236, 72, 153, 0.5);
+    box-shadow: 0 0 20px 2px rgba(255, 176, 48, 0.35);
   }
 
   .glow-green {
-    box-shadow: 0 0 20px 2px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 0 20px 2px rgba(75, 197, 142, 0.35);
   }
 
   .glow-text-blue {
@@ -117,11 +141,11 @@
   }
 
   .glow-text-purple {
-    text-shadow: 0 0 15px rgba(139, 92, 246, 0.8);
+    text-shadow: 0 0 15px rgba(255, 91, 46, 0.6);
   }
 
   .glow-text-pink {
-    text-shadow: 0 0 15px rgba(236, 72, 153, 0.8);
+    text-shadow: 0 0 15px rgba(255, 176, 48, 0.6);
   }
 
   .glow-text-green {
