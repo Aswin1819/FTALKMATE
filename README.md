@@ -28,3 +28,19 @@ Open `http://localhost:5173` and `http://127.0.0.1:5173` side by side. Different
 hosts keep separate logins. Sign in as two demo users (from `seed_demo`) and join
 the same room. For phones on your Wi-Fi, use `http://<your-LAN-IP>:5173`; the
 camera needs HTTPS off localhost, so use a tunnel for that.
+
+## Testing relayed (TURN) calls
+
+`npm run turn` starts a local TURN relay that accepts the backend's expiring
+logins (see the backend README for the `.env` lines). To force every link
+through it, the way people on strict networks connect, run this in each
+browser tab's console and rejoin the room:
+
+```js
+localStorage.setItem('parley:forceRelay', '1')
+```
+
+or build with `VITE_FORCE_RELAY=true`. `window.__parley.state.network.relayed`
+shows which links go through the relay. Remove the key to go back to normal.
+The local relay is for development only; production uses coturn.
+

@@ -45,12 +45,16 @@ export async function sample(pc, prev = {}) {
   let rtt = 0; let estimateKbps = null; let videoBytes = 0;
   let sentLost = 0; let sentTotal = 0;
   let recvLost = 0; let recvTotal = 0;
+  let relayed = false;
   const next = {};
 
   report.forEach((r) => {
     if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') {
       if (typeof r.currentRoundTripTime === 'number') rtt = Math.max(rtt, r.currentRoundTripTime);
       if (typeof r.availableOutgoingBitrate === 'number') estimateKbps = r.availableOutgoingBitrate / 1000;
+      // Either end on a TURN relay means the media goes through the relay server.
+      const ends = [report.get(r.localCandidateId), report.get(r.remoteCandidateId)];
+      if (ends.some((c) => c?.candidateType === 'relay')) relayed = true;
     }
     // What the other side reports about the media we send.
     if (r.type === 'remote-inbound-rtp') {
@@ -77,6 +81,7 @@ export async function sample(pc, prev = {}) {
   const outKbps = sendingVideo ? estimateKbps : null;
 
   return {
+    relayed,
     counters: next,
     send: { loss: sentTotal ? sentLost / sentTotal : 0, rtt, outKbps },
     recv: { loss: recvTotal ? recvLost / recvTotal : 0, rtt },
