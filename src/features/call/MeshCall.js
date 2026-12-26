@@ -35,6 +35,17 @@ const UPLINK_BUDGET = 2_500_000;
 const MIN_VIDEO_BITRATE = 150_000;
 const MAX_VIDEO_BITRATE = 1_200_000;
 
+// Relay-only sends every link through TURN, the way people on strict
+// networks connect. To test it: VITE_FORCE_RELAY=true, or run
+// localStorage.setItem('parley:forceRelay', '1') in the console and rejoin.
+function forceRelay() {
+  try {
+    return import.meta.env.VITE_FORCE_RELAY === 'true' || localStorage.getItem('parley:forceRelay') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default class MeshCall {
   constructor(roomId, { initialAudio = false, initialVideo = false, initialStream = null } = {}) {
     this.roomId = roomId;
@@ -67,7 +78,7 @@ export default class MeshCall {
       screenSharer: null,
       notice: null, // { text, at } transient toast-style message
       offline: typeof navigator !== 'undefined' && navigator.onLine === false,
-      network: { send: {}, recv: {} }, // userId -> LEVEL, for our uplink and their downlink
+      network: { send: {}, recv: {}, relayed: {} }, // userId -> LEVEL up/down; relayed = via TURN
       local: {
         stream: this.localStream,
         audio: initialAudio,
@@ -244,7 +255,11 @@ export default class MeshCall {
 
   // ---- peer connections ----------------------------------------------------
   createPeer(remoteId, { initiator }) {
-    const pc = new RTCPeerConnection({ iceServers: this.iceServers, bundlePolicy: 'max-bundle' });
+    const pc = new RTCPeerConnection({
+      iceServers: this.iceServers,
+      bundlePolicy: 'max-bundle',
+      iceTransportPolicy: forceRelay() ? 'relay' : 'all',
+    });
     const peer = {
       pc,
       polite: this.selfId < remoteId,
@@ -292,15 +307,7 @@ export default class MeshCall {
       clearTimeout(peer.disconnectTimer);
       if (st === 'connected') { clearTimeout(peer.rebuildTimer); peer.rebuildTimer = null; this.applyEncodings(remoteId); }
       if (st === 'failed') this.restartIce(remoteId);
-      if ((st === 'failed' || st === 'disconnected') && !peer.rebuildTimer) {
-        // If an ICE restart can't save it (e.g. the network path changed), start over.
-        // The impolite side normally drives; the polite side waits twice as long
-        // in case the impolite side's connection died silently.
-        peer.rebuildTimer = setTimeout(() => {
-          peer.rebuildTimer = null;
-          if (this.peers.get(remoteId) === peer && pc.connectionState !== 'connected') this.rebuildPeer(remoteId);
-        }, peer.polite ? REBUILD_AFTER_MS * 2 : REBUILD_AFTER_MS);
-      }
+      if (st === 'failed' || st === 'disconnected') this.armRebuild(remoteId, peer);
       if (st === 'disconnected') {
         peer.disconnectTimer = setTimeout(() => {
           if (pc.connectionState === 'disconnected') this.restartIce(remoteId);
@@ -309,7 +316,21 @@ export default class MeshCall {
     };
 
     this.set((s) => ({ peerStates: { ...s.peerStates, [remoteId]: 'new' } }));
+    // A link that never connects (e.g. the TURN server was down while it
+    // gathered) fires no failure event, so give it a deadline from the start.
+    this.armRebuild(remoteId, peer);
     return peer;
+  }
+
+  // If an ICE restart can't save the link (the network path changed, the relay
+  // restarted), start over. The impolite side normally drives; the polite side
+  // waits twice as long in case the impolite side's connection died silently.
+  armRebuild(remoteId, peer) {
+    if (peer.rebuildTimer) return;
+    peer.rebuildTimer = setTimeout(() => {
+      peer.rebuildTimer = null;
+      if (this.peers.get(remoteId) === peer && peer.pc.connectionState !== 'connected') this.rebuildPeer(remoteId);
+    }, peer.polite ? REBUILD_AFTER_MS * 2 : REBUILD_AFTER_MS);
   }
 
   rebuildPeer(remoteId) {
@@ -452,7 +473,7 @@ export default class MeshCall {
   }
 
   async monitorTick() {
-    const send = {}; const recv = {};
+    const send = {}; const recv = {}; const relayed = {};
     let worsened = false; let recovered = false;
     await Promise.all([...this.peers].map(async ([id, peer]) => {
       if (peer.pc.connectionState !== 'connected') return;
@@ -469,12 +490,12 @@ export default class MeshCall {
           if (after === LEVEL.POOR) worsened = true;
           if (before === LEVEL.POOR) recovered = true;
         }
-        send[id] = q.send.level; recv[id] = q.recv.level;
+        send[id] = q.send.level; recv[id] = q.recv.level; relayed[id] = s.relayed;
       } catch { /* peer closed mid-sample */ }
     }));
     const prev = this.state.network;
-    const changed = JSON.stringify(prev.send) !== JSON.stringify(send) || JSON.stringify(prev.recv) !== JSON.stringify(recv);
-    if (changed) this.set({ network: { send, recv } });
+    const next = { send, recv, relayed };
+    if (JSON.stringify(prev) !== JSON.stringify(next)) this.set({ network: next });
     if (worsened && this.state.local.video) this.notify('Weak connection: your video is paused so your voice stays clear');
     else if (recovered && this.state.local.video) this.notify('Connection recovered: your video is back');
   }

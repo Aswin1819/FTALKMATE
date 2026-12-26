@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "turn": "node scripts/turn-server.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",
@@ -74,6 +75,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
+    "node-turn": "^0.0.6",
     "postcss": "^8.4.47",
     "rollup": "^3.29.4",
     "tailwindcss": "^3.4.11",
