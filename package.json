@@ -41,7 +41,7 @@
     "@radix-ui/react-tooltip": "^1.1.4",
     "@react-oauth/google": "^0.12.2",
     "@reduxjs/toolkit": "^2.8.2",
-    "axios": "^1.9.0",
+    "axios": "^1.23.0",
     "chart.js": "^4.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -49,8 +49,6 @@
     "framer-motion": "^12.14.0",
     "input-otp": "^1.4.2",
     "js-cookie": "^3.0.5",
-    "jspdf": "^3.0.1",
-    "jspdf-autotable": "^5.0.2",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
@@ -62,11 +60,10 @@
     "redux-persist": "^6.0.0",
     "tailwind-merge": "^3.3.0",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^3.25.30"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
-    "@tailwindcss/typography": "^0.5.15",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
@@ -77,9 +74,14 @@
     "globals": "^16.0.0",
     "node-turn": "^0.0.6",
     "postcss": "^8.4.47",
-    "rollup": "^3.29.4",
     "tailwindcss": "^3.4.11",
     "tailwindcss-animate": "^1.0.7",
-    "vite": "^5.2.10"
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "node-turn": {
+      "js-yaml": "^4.1.1",
+      "log4js": "^6.9.1"
+    }
   }
 }

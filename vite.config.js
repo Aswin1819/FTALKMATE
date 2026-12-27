@@ -27,7 +27,6 @@ export default defineConfig(({ mode }) => {
             react: ['react', 'react-dom', 'react-router-dom'],
             motion: ['framer-motion'],
             charts: ['chart.js', 'react-chartjs-2'],
-            pdf: ['jspdf', 'jspdf-autotable'],
           },
         },
       },
